@@ -34,6 +34,11 @@ class ChoresController < ApplicationController
 
     household_completions = Completion.joins(:chore).where({ :chores => { :household_id => @the_household.id } })
 
+    # The three numbers at the top of the page.
+    @my_turn_count = all_chores.count { |a_chore| a_chore.current_assignee_id == current_user.id }
+    @needs_doing_count = all_chores.count { |a_chore| ["flagged", "overdue", "today"].include?(a_chore.status) }
+    @done_this_week_count = household_completions.where({ :completed_at => 7.days.ago.. }).count
+
     # How many chores each roommate did in the last 30 days.
     @counts_last_30_days = household_completions.where({ :completed_at => 30.days.ago.. }).group(:user_id).count
 
@@ -44,7 +49,14 @@ class ChoresController < ApplicationController
       household_completions = household_completions.where({ :user_id => @selected_roommate.id })
     end
 
-    @list_of_completions = household_completions.includes(:chore, :user).order({ :completed_at => :desc }).limit(30)
+    # The last 10, or the last 30 when looking at one roommate.
+    if @selected_roommate.present?
+      how_many = 30
+    else
+      how_many = 10
+    end
+
+    @list_of_completions = household_completions.includes(:chore, :user).order({ :completed_at => :desc }).limit(how_many)
 
     render({ :template => "chore_templates/index" })
   end

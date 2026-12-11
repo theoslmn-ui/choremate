@@ -2,7 +2,7 @@
     Locals: chore, form_action (where it submits), button_label. %>
 
 <% if chore.errors.any? %>
-  <div class="text-red-600">
+  <div class="alert alert-danger">
     <%= chore.errors.full_messages.to_sentence %>
   </div>
 <% end %>
@@ -10,10 +10,8 @@
 <form action="<%= form_action %>" method="post">
   <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-  <div>
-    <label>Household</label>
-    <p><strong><%= current_user.household.name %></strong></p>
-  </div>
+  <fieldset>
+    <legend>The chore</legend>
 
   <div>
     <label for="name_field">
@@ -31,8 +29,14 @@
     <textarea id="description_field" name="description_param" rows="2" placeholder="Where the supplies are, how to do it..."><%= chore.description %></textarea>
   </div>
 
+  </fieldset>
+
+  <fieldset>
+    <legend>Schedule</legend>
+
   <% selected_repeat = chore.scheduled? ? chore.period : "as_needed" %>
 
+  <div class="grid gap-x-4 sm:grid-cols-2">
   <div>
     <label for="repeats_field">
       Repeats
@@ -47,10 +51,12 @@
 
   <div>
     <label for="repeat_every_field">
-      Every how many? (1 = every time; 2 with Weekly = every 2 weeks)
+      Every how many?
     </label>
 
     <input type="number" id="repeat_every_field" name="repeat_every_param" min="1" value="<%= chore.repeat_every || 1 %>">
+    <small class="cm-hint">2 + Weekly = every 2 weeks</small>
+  </div>
   </div>
 
   <div>
@@ -82,6 +88,11 @@
     </select>
   </div>
 
+  </fieldset>
+
+  <fieldset>
+    <legend>Checklist</legend>
+
   <div>
     <label for="steps_field">
       Checklist steps (optional, one per line)
@@ -90,6 +101,12 @@
     <textarea id="steps_field" name="steps_param" rows="4" placeholder="Scrub the toilet&#10;Wipe the sink&#10;Mop the floor"><%= chore.chore_steps.order({ :position => :asc }).map(&:title).join("\n") if chore.persisted? %></textarea>
   </div>
 
+  </fieldset>
+
+  <fieldset>
+    <legend>Email reminders</legend>
+
+    <div class="grid gap-x-4 sm:grid-cols-2">
   <div>
     <label for="remind_days_before_field">
       Remind whoever's turn it is
@@ -113,8 +130,10 @@
       <% end %>
     </select>
   </div>
+    </div>
+  </fieldset>
 
-  <button type="submit">
+  <button type="submit" class="btn-lg">
     <%= button_label %>
   </button>
 </form>

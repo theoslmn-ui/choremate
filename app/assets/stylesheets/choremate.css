@@ -1,0 +1,544 @@
+/*
+ * ChoreMate's look, on top of the course's tailwind.appdev.css.
+ *
+ * The course stylesheet takes its colors from --fd-* variables, so changing them
+ * here restyles every card, button, input and link at once. The cm-* classes
+ * below are ChoreMate's own pieces: avatars, status pills, chore rows, bars.
+ */
+
+:root {
+  /* Accent: a friendly teal instead of the default blue */
+  --fd-primary: #0f766e;
+  --fd-primary-hover: #115e59;
+  --fd-primary-faint: #f0fdfa;
+
+  /* Softer, rounder cards and controls */
+  --fd-radius-card: 1rem;
+  --fd-radius-control: 0.625rem;
+}
+
+body.appdev-styles {
+  background-color: #f7f5f0; /* warm off-white */
+}
+
+/* Navbar: stays at the top, brand in the accent color */
+body.appdev-styles > header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(6px);
+}
+
+body.appdev-styles > header nav strong a {
+  color: var(--fd-primary);
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+body.appdev-styles > header nav a[aria-current="page"] {
+  color: var(--fd-primary);
+  font-weight: 600;
+}
+
+body.appdev-styles > header nav a,
+body.appdev-styles > header nav .nav-link {
+  white-space: nowrap;
+}
+
+body.appdev-styles > header nav a:not(strong a):hover {
+  background-color: var(--fd-primary-faint);
+}
+
+/* On a phone: brand on its own line, then the links in one tight row */
+@media (max-width: 640px) {
+  body.appdev-styles > header nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  body.appdev-styles > header nav > ul:last-child {
+    width: 100%;
+    margin: 0 0 0.25rem calc(var(--fd-control-px) * -0.6);
+  }
+
+  body.appdev-styles > header nav > ul:last-child a,
+  body.appdev-styles > header nav > ul:last-child .nav-link {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.9rem;
+  }
+
+  /* Smaller tiles and chore rows */
+  .cm-tile {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .cm-tile-number {
+    font-size: 1.4rem;
+  }
+
+  .cm-chore {
+    gap: 0.6rem;
+    padding: 0.65rem 0.7rem;
+  }
+}
+
+body.appdev-styles h1 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Avatars: a colored circle with someone's first letter ---------- */
+
+.cm-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.cm-avatar-sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.7rem;
+}
+
+.cm-avatar-lg {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.1rem;
+}
+
+.cm-avatar-away {
+  opacity: 0.45;
+}
+
+/* Overlapping row of avatars */
+.cm-avatar-stack {
+  display: inline-flex;
+}
+
+.cm-avatar-stack > .cm-avatar + .cm-avatar {
+  margin-left: -0.4rem;
+}
+
+.cm-color-0 { background-color: #0d9488; }
+.cm-color-1 { background-color: #7c3aed; }
+.cm-color-2 { background-color: #db2777; }
+.cm-color-3 { background-color: #ea580c; }
+.cm-color-4 { background-color: #2563eb; }
+.cm-color-5 { background-color: #65a30d; }
+
+/* ---------- Status pills ---------- */
+
+.cm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cm-pill-flagged   { background: #fee2e2; color: #b91c1c; }
+.cm-pill-overdue   { background: #ffedd5; color: #c2410c; }
+.cm-pill-today     { background: #fef3c7; color: #a16207; }
+.cm-pill-soon      { background: #e0f2fe; color: #0369a1; }
+.cm-pill-later     { background: #f4f4f5; color: #52525b; }
+.cm-pill-as_needed { background: #f3e8ff; color: #7e22ce; }
+.cm-pill-you       { background: var(--fd-primary-faint); color: var(--fd-primary); }
+
+/* ---------- Home page ---------- */
+
+.cm-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cm-hero h1 {
+  margin-bottom: 0.25rem;
+}
+
+/* The summary tiles under the household name */
+.cm-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.cm-tile {
+  background: #fff;
+  border: 1px solid var(--fd-gray-200);
+  border-radius: var(--fd-radius-card);
+  padding: 0.85rem 1rem;
+}
+
+.cm-tile-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--fd-gray-900);
+}
+
+.cm-tile-label {
+  font-size: 0.8rem;
+  color: var(--fd-gray-500);
+}
+
+/* A section heading with a colored dot, e.g. "• Overdue  2" */
+.cm-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fd-gray-500);
+}
+
+.cm-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+
+.cm-dot-flagged   { background: #dc2626; }
+.cm-dot-overdue   { background: #ea580c; }
+.cm-dot-today     { background: #eab308; }
+.cm-dot-soon      { background: #0284c7; }
+.cm-dot-later     { background: #a1a1aa; }
+.cm-dot-as_needed { background: #9333ea; }
+
+/* One chore: colored edge, name and details, then a Done button */
+.cm-chore {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #fff;
+  border: 1px solid var(--fd-gray-200);
+  border-left-width: 4px;
+  border-radius: var(--fd-radius-card);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.5rem;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.cm-chore:hover {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.06);
+  transform: translateY(-1px);
+}
+
+.cm-chore-flagged   { border-left-color: #dc2626; }
+.cm-chore-overdue   { border-left-color: #ea580c; }
+.cm-chore-today     { border-left-color: #eab308; }
+.cm-chore-soon      { border-left-color: #0284c7; }
+.cm-chore-later     { border-left-color: #d4d4d8; }
+.cm-chore-as_needed { border-left-color: #c084fc; }
+
+.cm-chore-mine {
+  background: linear-gradient(90deg, var(--fd-primary-faint), #fff 60%);
+}
+
+.cm-chore-body {
+  flex: 1;
+  min-width: 0;
+}
+
+body.appdev-styles main a.cm-chore-name {
+  display: block;
+  font-weight: 600;
+  color: var(--fd-gray-900);
+  text-decoration: none;
+}
+
+body.appdev-styles main a.cm-chore-name:hover {
+  color: var(--fd-primary);
+}
+
+.cm-chore-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--fd-gray-500);
+}
+
+/* Small round "done" button at the end of a chore row */
+body.appdev-styles .cm-done-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--fd-gray-300);
+  background: #fff;
+  color: var(--fd-gray-700);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body.appdev-styles .cm-done-button:hover {
+  border-color: var(--fd-primary);
+  background: var(--fd-primary);
+  color: #fff;
+}
+
+/* Empty state */
+.cm-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--fd-gray-500);
+}
+
+.cm-empty-emoji {
+  font-size: 2.5rem;
+}
+
+/* ---------- History ---------- */
+
+.cm-bar-row {
+  display: grid;
+  grid-template-columns: 2rem 6rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+}
+
+body.appdev-styles main a.cm-bar-name {
+  color: var(--fd-gray-800);
+  font-weight: 500;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-bar-track {
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: var(--fd-gray-100);
+  overflow: hidden;
+}
+
+.cm-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.cm-bar-count {
+  font-size: 0.8rem;
+  color: var(--fd-gray-500);
+  text-align: right;
+}
+
+.cm-bar-selected {
+  background: var(--fd-primary-faint);
+  border-radius: 0.5rem;
+}
+
+.cm-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+body.appdev-styles .card > ul.cm-timeline > li,
+.cm-timeline > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--fd-gray-100);
+}
+
+.cm-timeline > li:last-child {
+  border-bottom: 0;
+}
+
+.cm-timeline-when {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--fd-gray-500);
+  white-space: nowrap;
+}
+
+/* ---------- Chore page ---------- */
+
+.cm-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.cm-detail {
+  background: var(--fd-gray-50);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.8rem;
+}
+
+.cm-detail-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fd-gray-500);
+}
+
+.cm-detail-value {
+  font-weight: 600;
+  color: var(--fd-gray-900);
+}
+
+/* Checklist steps as big tappable rows */
+body.appdev-styles .cm-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--fd-gray-200);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--fd-gray-800);
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 0.4rem;
+}
+
+body.appdev-styles .cm-step:hover {
+  border-color: var(--fd-primary);
+}
+
+.cm-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid var(--fd-gray-300);
+  border-radius: 0.4rem;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.cm-step-done .cm-checkbox {
+  background: var(--fd-primary);
+  border-color: var(--fd-primary);
+}
+
+.cm-step-done .cm-step-title {
+  text-decoration: line-through;
+  color: var(--fd-gray-400);
+}
+
+.cm-progress {
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--fd-gray-100);
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.cm-progress > div {
+  height: 100%;
+  background: var(--fd-primary);
+}
+
+/* ---------- Household page ---------- */
+
+.cm-invite-code {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  padding: 0.5rem 1rem 0.5rem 1.3rem;
+  border: 2px dashed var(--fd-primary);
+  border-radius: 0.75rem;
+  background: var(--fd-primary-faint);
+  color: var(--fd-primary);
+}
+
+.cm-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cm-person-name {
+  font-weight: 600;
+}
+
+.cm-person-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* Forms and pages that are just one card look better narrow and centered */
+.cm-narrow {
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Forms ---------- */
+
+/* Section names in the chore form ("Schedule", "Email reminders") */
+body.appdev-styles form fieldset {
+  border: 0;
+  border-top: 1px solid var(--fd-gray-200);
+  padding: 1rem 0 0;
+  margin: 0 0 0.5rem;
+}
+
+body.appdev-styles form fieldset:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+body.appdev-styles form fieldset legend {
+  float: left; /* puts the legend inside the fieldset's top padding */
+  width: 100%;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fd-primary);
+}
+
+body.appdev-styles form fieldset legend + * {
+  clear: both;
+}
+
+.cm-hint {
+  display: block;
+  margin-top: -0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--fd-gray-500);
+}

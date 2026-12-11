@@ -1,6 +1,6 @@
 <nav aria-label="breadcrumb">
   <ul>
-    <li><a href="/">Home</a></li>
+    <li><a href="/">Chores</a></li>
     <li>Household</li>
   </ul>
 </nav>
@@ -15,7 +15,7 @@
   </header>
 
   <p>
-    Leader: 👑 <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
+    👑 Leader: <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
     <% if i_am_leader %>
       (you)
     <% end %>
@@ -30,8 +30,8 @@
     <% end %>
   </p>
 
-  <p class="text-3xl font-mono tracking-widest">
-    <strong><%= @the_household.invite_code %></strong>
+  <p>
+    <span class="cm-invite-code"><%= @the_household.invite_code %></span>
   </p>
 </div>
 
@@ -45,21 +45,25 @@
 
     <ul>
       <% @list_of_join_requests.each do |a_person| %>
-        <li class="flex items-center gap-2">
+        <li class="cm-person">
+          <%= avatar(a_person) %>
+
           <span>
-            <%= a_person.name %>
+            <span class="cm-person-name"><%= a_person.name %></span>
             <span class="text-gray-500">(<%= a_person.email %>)</span>
           </span>
 
+          <span class="cm-person-actions">
           <form action="/accept_join_request/<%= a_person.id %>" method="post">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit">Accept</button>
+            <button type="submit" class="btn-sm">Accept</button>
           </form>
 
           <form action="/decline_join_request/<%= a_person.id %>" method="post">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" class="btn-outline">Decline</button>
+            <button type="submit" class="btn-outline btn-sm">Decline</button>
           </form>
+          </span>
         </li>
       <% end %>
     </ul>
@@ -79,10 +83,12 @@
 
   <ul>
     <% @list_of_roommates.each do |a_roommate| %>
-      <li class="flex items-center gap-2">
+      <li class="cm-person">
+        <%= avatar(a_roommate) %>
+
         <span>
+          <span class="cm-person-name"><%= a_roommate.name %></span>
           <% if a_roommate.id == @the_household.leader_id %>👑<% end %>
-          <%= a_roommate.name %>
           <% if a_roommate.id == current_user.id %>
             (you)
           <% end %>
@@ -92,10 +98,11 @@
         </span>
 
         <% if i_am_leader && a_roommate.id != current_user.id %>
+          <span class="cm-person-actions">
           <form action="/make_leader/<%= a_roommate.id %>" method="post" data-turbo-confirm="Make <%= a_roommate.name %> the leader? You won't be able to accept or remove roommates anymore.">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-            <button type="submit" class="nav-link">
+            <button type="submit" class="btn-outline btn-sm">
               Make leader
             </button>
           </form>
@@ -103,10 +110,11 @@
           <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-            <button type="submit" class="nav-link text-red-600">
+            <button type="submit" class="btn-outline btn-sm text-red-600">
               Remove
             </button>
           </form>
+          </span>
         <% end %>
       </li>
     <% end %>

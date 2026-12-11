@@ -1,74 +1,111 @@
 <% if current_user.away_from.present? && current_user.away_until >= Date.current %>
-  <div class="card">
-    <p>
-      🧳 You're away from <%= current_user.away_from.strftime("%b %-d") %>
-      to <%= current_user.away_until.strftime("%b %-d") %>. The rotation skips you until then.
-      <a href="/away">Change</a>
-    </p>
+  <div class="alert alert-info">
+    🧳 You're away from <%= current_user.away_from.strftime("%b %-d") %>
+    to <%= current_user.away_until.strftime("%b %-d") %>. The rotation skips you until then.
+    <a href="/away">Change</a>
   </div>
 <% end %>
 
-<h1>
-  <%= @the_household.name %>
-</h1>
+<div class="cm-hero">
+  <div>
+    <h1>
+      <%= @the_household.name %>
+    </h1>
 
-<p class="text-gray-500">
-  Roommates: <%= @the_household.users.order(:id).map(&:name).to_sentence %>
-</p>
+    <div class="flex items-center gap-2 text-sm text-gray-500">
+      <span class="cm-avatar-stack">
+        <% @list_of_roommates.each do |a_roommate| %>
+          <%= avatar(a_roommate, "sm") %>
+        <% end %>
+      </span>
+      <%= pluralize(@list_of_roommates.length, "roommate") %>
+    </div>
+  </div>
+
+  <a href="/chores/new" class="btn">
+    + Add a chore
+  </a>
+</div>
+
+<div class="cm-tiles">
+  <div class="cm-tile">
+    <div class="cm-tile-number"><%= @my_turn_count %></div>
+    <div class="cm-tile-label">your turn</div>
+  </div>
+
+  <div class="cm-tile">
+    <div class="cm-tile-number"><%= @needs_doing_count %></div>
+    <div class="cm-tile-label">need doing now</div>
+  </div>
+
+  <div class="cm-tile">
+    <div class="cm-tile-number"><%= @done_this_week_count %></div>
+    <div class="cm-tile-label">done this week</div>
+  </div>
+</div>
 
 <% if @sections.empty? %>
-  <div class="card">
-    <p>No chores yet. Add your first one below.</p>
+  <div class="card cm-empty">
+    <div class="cm-empty-emoji">🧽</div>
+    <p>No chores yet. Add the first one: dishes, trash, bathroom…</p>
+    <a href="/chores/new" class="btn">+ Add a chore</a>
   </div>
 <% end %>
 
 <% @sections.each do |section| %>
-  <div class="card">
-    <header>
-      <h2>
-        <%= section.fetch(:heading) %>
-      </h2>
-    </header>
+  <h2 class="cm-section-title">
+    <span class="cm-dot cm-dot-<%= section.fetch(:status) %>"></span>
+    <%= section.fetch(:heading).delete_prefix("🚩 ") %>
+    <span class="font-normal">· <%= section.fetch(:chores).length %></span>
+  </h2>
 
-    <ul>
-      <% section.fetch(:chores).each do |a_chore| %>
-        <% my_turn = a_chore.current_assignee_id == current_user.id %>
+  <% section.fetch(:chores).each do |a_chore| %>
+    <% my_turn = a_chore.current_assignee_id == current_user.id %>
 
-        <li class="<%= "font-bold" if my_turn %>">
-          <a href="/chores/<%= a_chore.id %>">
-            <%= a_chore.name %>
-          </a>
+    <div class="cm-chore cm-chore-<%= a_chore.status %> <%= "cm-chore-mine" if my_turn %>">
+      <%= avatar(a_chore.current_assignee) %>
 
-          ·
+      <div class="cm-chore-body">
+        <a href="/chores/<%= a_chore.id %>" class="cm-chore-name">
+          <%= a_chore.name %>
+        </a>
 
+        <div class="cm-chore-meta">
           <% if my_turn %>
-            your turn
+            <span class="cm-pill cm-pill-you">Your turn</span>
           <% elsif a_chore.current_assignee.present? %>
-            <%= a_chore.current_assignee.name %>'s turn
+            <span><%= a_chore.current_assignee.name %>'s turn</span>
           <% else %>
-            nobody's turn yet
+            <span>Nobody's turn yet</span>
           <% end %>
 
           <% if a_chore.flagged? %>
-            <span class="text-gray-500 font-normal">
-              · flagged by <%= a_chore.flagged_by&.name || "someone" %>
-              <%= time_ago_in_words(a_chore.flagged_at) %> ago
-            </span>
+            <span>· 🚩 <%= a_chore.flagged_by&.name || "Someone" %> flagged it <%= time_ago_in_words(a_chore.flagged_at) %> ago</span>
           <% elsif a_chore.scheduled? && a_chore.next_due_on.present? %>
-            <span class="text-gray-500 font-normal">
-              · due <%= a_chore.next_due_on.strftime("%a %b %-d") %>
-            </span>
+            <% if a_chore.next_due_on == Date.current %>
+              <span>· due today</span>
+            <% elsif a_chore.next_due_on == Date.current + 1 %>
+              <span>· due tomorrow</span>
+            <% elsif a_chore.next_due_on < Date.current %>
+              <span>· due <%= a_chore.next_due_on.strftime("%a %b %-d") %> (<%= pluralize((Date.current - a_chore.next_due_on).to_i, "day") %> late)</span>
+            <% else %>
+              <span>· due <%= a_chore.next_due_on.strftime("%a %b %-d") %></span>
+            <% end %>
+          <% else %>
+            <span>· <%= a_chore.frequency_in_words %></span>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
+        </div>
+      </div>
 
-<p>
-  <a href="/chores/new" class="btn">
-    + Add a chore
-  </a>
-</p>
+      <form action="/complete_chore/<%= a_chore.id %>" method="post">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+        <button type="submit" class="cm-done-button" title="Mark <%= a_chore.name %> as done">
+          ✓ Done
+        </button>
+      </form>
+    </div>
+  <% end %>
+<% end %>
 
 <%= render({ :partial => "chore_templates/history" }) %>

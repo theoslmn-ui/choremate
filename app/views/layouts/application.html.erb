@@ -46,23 +46,23 @@
             <% if current_user.present? %>
               <% if current_user.household.present? %>
                 <li>
-                  <a href="/">
+                  <a href="/" <%= "aria-current=page" if request.path == "/" %>>
                     Chores
                   </a>
                 </li>
                 <li>
-                  <a href="/household">
+                  <a href="/household" <%= "aria-current=page" if request.path == "/household" %>>
                     Household
                   </a>
                 </li>
               <% end %>
               <li>
-                <a href="/away">
+                <a href="/away" <%= "aria-current=page" if request.path == "/away" %>>
                   Away
                 </a>
               </li>
               <li>
-                <a href="/users/edit">
+                <a href="/users/edit" <%= "aria-current=page" if request.path == "/users/edit" %>>
                   Account
                 </a>
               </li>
@@ -96,13 +96,13 @@
     <main>
       <div class="container-two-thirds">
         <% if notice.present? %>
-          <div class="text-green-600">
+          <div class="alert alert-success" role="status">
             <%= notice %>
           </div>
         <% end %>
 
         <% if alert.present? %>
-          <div class="text-red-600">
+          <div class="alert alert-danger" role="alert">
             <%= alert %>
           </div>
         <% end %>

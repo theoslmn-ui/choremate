@@ -1,6 +1,10 @@
-<h1>
-  Welcome, <%= current_user.name %>!
-</h1>
+<div class="cm-narrow">
+<div class="text-center mt-6 mb-4">
+  <div class="cm-empty-emoji">🏠</div>
+  <h1>
+    Welcome, <%= current_user.name %>!
+  </h1>
+</div>
 
 <% if current_user.requested_household.present? %>
   <div class="card">
@@ -72,3 +76,5 @@
     </form>
   </div>
 <% end %>
+
+</div>

@@ -1,68 +1,86 @@
 <nav aria-label="breadcrumb">
   <ul>
-    <li><a href="/">Home</a></li>
+    <li><a href="/">Chores</a></li>
     <li><%= @the_chore.name %></li>
   </ul>
 </nav>
 
+<% my_turn = @the_chore.current_assignee_id == current_user.id %>
+
 <div class="card">
-  <header>
-    <h1>
-      <%= @the_chore.name %>
-    </h1>
-  </header>
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <span class="cm-pill cm-pill-<%= @the_chore.status %>"><%= status_label(@the_chore) %></span>
 
-  <% if @the_chore.current_assignee_id == current_user.id %>
-    <p><strong>It's your turn.</strong></p>
-  <% elsif @the_chore.current_assignee.present? %>
-    <p>It's <strong><%= @the_chore.current_assignee.name %></strong>'s turn.</p>
-  <% end %>
+      <h1 class="mt-2">
+        <%= @the_chore.name %>
+      </h1>
+    </div>
 
-  <dl>
-    <dt>
-      How often
-    </dt>
-    <dd>
-      <%= @the_chore.frequency_in_words %>
-    </dd>
+    <a href="/chores/<%= @the_chore.id %>/edit" class="btn btn-outline btn-sm">
+      Edit
+    </a>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= avatar(@the_chore.current_assignee, "lg") %>
+
+    <div>
+      <% if my_turn %>
+        <strong>It's your turn</strong>
+      <% elsif @the_chore.current_assignee.present? %>
+        It's <strong><%= @the_chore.current_assignee.name %></strong>'s turn
+      <% else %>
+        Nobody's turn yet
+      <% end %>
+
+      <% if @the_chore.flagged? %>
+        <div class="text-sm text-red-700">
+          🚩 Flagged by <%= @the_chore.flagged_by&.name || "someone" %>
+          <%= time_ago_in_words(@the_chore.flagged_at) %> ago
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="cm-detail-grid">
+    <div class="cm-detail">
+      <div class="cm-detail-label">How often</div>
+      <div class="cm-detail-value"><%= @the_chore.frequency_in_words %></div>
+    </div>
 
     <% if @the_chore.scheduled? && @the_chore.next_due_on.present? %>
-      <dt>
-        Next due
-      </dt>
-      <dd>
-        <%= @the_chore.next_due_on.strftime("%A, %B %-d") %>
-        <% if @the_chore.status == "overdue" %>
-          <span class="text-red-600">(overdue)</span>
+      <div class="cm-detail">
+        <div class="cm-detail-label">Next due</div>
+        <div class="cm-detail-value <%= "text-orange-700" if @the_chore.status == "overdue" %>">
+          <%= @the_chore.next_due_on.strftime("%a, %b %-d") %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="cm-detail">
+      <div class="cm-detail-label">Last done</div>
+      <div class="cm-detail-value">
+        <% if @recent_completions.any? %>
+          <%= time_ago_in_words(@recent_completions.first.completed_at) %> ago
+        <% else %>
+          Never
         <% end %>
-      </dd>
-    <% end %>
+      </div>
+    </div>
+  </div>
 
-    <% if @the_chore.flagged? %>
-      <dt>
-        Flagged
-      </dt>
-      <dd>
-        🚩 by <%= @the_chore.flagged_by&.name || "someone" %>,
-        <%= time_ago_in_words(@the_chore.flagged_at) %> ago
-      </dd>
-    <% end %>
+  <% if @the_chore.description.present? %>
+    <p class="text-gray-600">
+      <%= @the_chore.description %>
+    </p>
+  <% end %>
 
-    <% if @the_chore.description.present? %>
-      <dt>
-        Notes
-      </dt>
-      <dd>
-        <%= @the_chore.description %>
-      </dd>
-    <% end %>
-  </dl>
-
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <form action="/complete_chore/<%= @the_chore.id %>" method="post">
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-      <button type="submit">
+      <button type="submit" class="btn-lg">
         ✓ Mark done
       </button>
     </form>
@@ -70,71 +88,69 @@
     <form action="/flag_chore/<%= @the_chore.id %>" method="post">
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-      <button type="submit" class="btn-outline">
+      <button type="submit" class="btn-outline btn-lg">
         <%= @the_chore.flagged? ? "Remove flag" : "🚩 Flag it" %>
       </button>
     </form>
   </div>
 
   <% if !@the_chore.flagged? %>
-    <p class="text-gray-500">
-      <small>Flag it to tell <%= @the_chore.current_assignee&.name || "whoever's turn it is" %> it needs doing now (like "the trash is full").</small>
+    <p class="text-sm text-gray-500 mt-3">
+      Flag it to tell <%= @the_chore.current_assignee&.name || "whoever's turn it is" %> it needs doing now (like "the trash is full").
     </p>
   <% end %>
 </div>
 
 <% if @list_of_steps.any? %>
+  <% done_steps = @list_of_steps.count { |a_step| a_step.checked } %>
+
   <div class="card">
-    <header>
+    <header class="flex items-center justify-between">
       <h2>
         Checklist
       </h2>
+
+      <span class="text-sm text-gray-500"><%= done_steps %> of <%= @list_of_steps.length %> done</span>
     </header>
 
-    <ul>
-      <% @list_of_steps.each do |a_step| %>
-        <li>
-          <form action="/toggle_chore_step/<%= a_step.id %>" method="post" class="inline">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <div class="cm-progress">
+      <div style="width: <%= (done_steps * 100.0 / @list_of_steps.length).round %>%"></div>
+    </div>
 
-            <button type="submit" class="nav-link" title="<%= a_step.checked ? "Untick" : "Tick" %> this step">
-              <%= a_step.checked ? "☑" : "☐" %>
-            </button>
-          </form>
+    <% @list_of_steps.each do |a_step| %>
+      <form action="/toggle_chore_step/<%= a_step.id %>" method="post">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-          <span class="<%= "line-through text-gray-500" if a_step.checked %>">
-            <%= a_step.title %>
-          </span>
-        </li>
-      <% end %>
-    </ul>
+        <button type="submit" class="cm-step <%= "cm-step-done" if a_step.checked %>" title="<%= a_step.checked ? "Untick" : "Tick" %> this step">
+          <span class="cm-checkbox"><%= "✓" if a_step.checked %></span>
+          <span class="cm-step-title"><%= a_step.title %></span>
+        </button>
+      </form>
+    <% end %>
   </div>
 <% end %>
 
 <div class="card">
   <header>
     <h2>
-      Recent history
+      Recently done
     </h2>
   </header>
 
   <% if @recent_completions.empty? %>
-    <p>Nobody has done this yet.</p>
+    <p class="text-gray-500">Nobody has done this yet.</p>
   <% else %>
-    <ul>
+    <ul class="cm-timeline">
       <% @recent_completions.each do |a_completion| %>
         <li>
-          <%= a_completion.user&.name || "A former roommate" %>
-          · <%= a_completion.completed_at.strftime("%a %b %-d") %>
-          <span class="text-gray-500">(<%= time_ago_in_words(a_completion.completed_at) %> ago)</span>
+          <%= avatar(a_completion.user, "sm") %>
+          <strong><%= a_completion.user&.name || "A former roommate" %></strong>
+
+          <span class="cm-timeline-when" title="<%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>">
+            <%= a_completion.completed_at.strftime("%a %b %-d") %> · <%= time_ago_in_words(a_completion.completed_at) %> ago
+          </span>
         </li>
       <% end %>
     </ul>
   <% end %>
 </div>
-
-<p>
-  <a href="/chores/<%= @the_chore.id %>/edit" class="btn btn-outline">
-    Edit chore
-  </a>
-</p>

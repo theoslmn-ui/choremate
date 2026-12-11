@@ -1,66 +1,67 @@
-
-<h2 id="history" class="mt-8">
+<h2 id="history" class="cm-section-title" style="margin-top: 2.5rem;">
   History
 </h2>
 
 <div class="card">
   <header>
-    <h2>
+    <h3>
       Last 30 days
-    </h2>
+    </h3>
   </header>
 
-  <ul>
-    <% @list_of_roommates.each do |a_roommate| %>
-      <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
+  <% most = [@counts_last_30_days.values.max.to_i, 1].max %>
 
-      <li>
-        <a href="/?who=<%= a_roommate.id %>#history"><%= a_roommate.name %></a>:
-        <%= count %> <%= count == 1 ? "chore" : "chores" %>
-      </li>
-    <% end %>
-  </ul>
+  <% @list_of_roommates.each do |a_roommate| %>
+    <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
+
+    <div class="cm-bar-row <%= "cm-bar-selected" if @selected_roommate == a_roommate %>">
+      <%= avatar(a_roommate) %>
+
+      <a href="/?who=<%= a_roommate.id %>#history" class="cm-bar-name"><%= a_roommate.name %></a>
+
+      <div class="cm-bar-track">
+        <div class="cm-bar-fill cm-color-<%= a_roommate.id % 6 %>" style="width: <%= (count * 100.0 / most).round %>%"></div>
+      </div>
+
+      <span class="cm-bar-count"><%= pluralize(count, "chore") %></span>
+    </div>
+  <% end %>
 </div>
 
 <div class="card">
-  <header>
-    <h2>
+  <header class="flex items-center justify-between">
+    <h3>
       <% if @selected_roommate.present? %>
         Done by <%= @selected_roommate.name %>
-        <small><a href="/#history">(show everyone)</a></small>
       <% else %>
-        Everything done
+        Recently done
       <% end %>
-    </h2>
+    </h3>
+
+    <% if @selected_roommate.present? %>
+      <a href="/#history" class="text-sm">Show everyone</a>
+    <% end %>
   </header>
 
   <% if @list_of_completions.empty? %>
-    <p>Nothing yet.</p>
+    <p class="text-gray-500">Nothing yet.</p>
   <% else %>
-    <table>
-      <thead>
-        <tr>
-          <th>When</th>
-          <th>Chore</th>
-          <th>Who</th>
-        </tr>
-      </thead>
+    <ul class="cm-timeline">
+      <% @list_of_completions.each do |a_completion| %>
+        <li>
+          <%= avatar(a_completion.user, "sm") %>
 
-      <tbody>
-        <% @list_of_completions.each do |a_completion| %>
-          <tr>
-            <td>
-              <%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>
-            </td>
-            <td>
-              <a href="/chores/<%= a_completion.chore_id %>"><%= a_completion.chore.name %></a>
-            </td>
-            <td>
-              <%= a_completion.user&.name || "A former roommate" %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+          <span>
+            <strong><%= a_completion.user&.name || "A former roommate" %></strong>
+            did
+            <a href="/chores/<%= a_completion.chore_id %>"><%= a_completion.chore.name %></a>
+          </span>
+
+          <span class="cm-timeline-when" title="<%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>">
+            <%= time_ago_in_words(a_completion.completed_at) %> ago
+          </span>
+        </li>
+      <% end %>
+    </ul>
   <% end %>
 </div>
