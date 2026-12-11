@@ -1,16 +1,28 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li>History</li>
+  </ul>
+</nav>
+
+<h1>
+  History
+</h1>
+
 <div class="card">
   <header>
-    <h1>
-      List of all completions
-    </h1>
+    <h2>
+      Last 30 days
+    </h2>
   </header>
 
   <ul>
-    <% @list_of_completions.each do |a_completion| %>
+    <% @list_of_roommates.each do |a_roommate| %>
+      <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
+
       <li>
-        <a href="/completions/<%= a_completion.id %>">
-          Completion #<%= a_completion.id %>
-        </a>
+        <a href="/history?who=<%= a_roommate.id %>"><%= a_roommate.name %></a>:
+        <%= count %> <%= count == 1 ? "chore" : "chores" %>
       </li>
     <% end %>
   </ul>
@@ -19,37 +31,42 @@
 <div class="card">
   <header>
     <h2>
-      Add a new completion
+      <% if @selected_roommate.present? %>
+        Done by <%= @selected_roommate.name %>
+        <small><a href="/history">(show everyone)</a></small>
+      <% else %>
+        Everything done
+      <% end %>
     </h2>
   </header>
 
-  <form action="/insert_completion" method="post">
-    <div>
-      <label for="chore_id_field">
-        Chore
-      </label>
+  <% if @list_of_completions.empty? %>
+    <p>Nothing yet.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Chore</th>
+          <th>Who</th>
+        </tr>
+      </thead>
 
-      <input type="number" id="chore_id_field" name="chore_id_param">
-    </div>
-
-    <div>
-      <label for="user_id_field">
-        User
-      </label>
-
-      <input type="number" id="user_id_field" name="user_id_param">
-    </div>
-
-    <div>
-      <label for="completed_at_field">
-        Completed at
-      </label>
-
-      <input type="datetime-local" id="completed_at_field" name="completed_at_param">
-    </div>
-
-    <button type="submit">
-      Create completion
-    </button>
-  </form>
+      <tbody>
+        <% @list_of_completions.each do |a_completion| %>
+          <tr>
+            <td>
+              <%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>
+            </td>
+            <td>
+              <a href="/chores/<%= a_completion.chore_id %>"><%= a_completion.chore.name %></a>
+            </td>
+            <td>
+              <%= a_completion.user&.name || "A former roommate" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
 </div>

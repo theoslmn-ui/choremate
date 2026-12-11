@@ -16,8 +16,10 @@
   <%= render({ :partial => "chore_templates/form", :locals => { :chore => @the_chore, :form_action => "/modify_chore/#{@the_chore.id}", :button_label => "Save changes" } }) %>
 </div>
 
-<p>
-  <a href="/delete_chore/<%= @the_chore.id %>" class="text-red-600" data-turbo-confirm="Delete this chore and its history?">
+<form action="/delete_chore/<%= @the_chore.id %>" method="post" data-turbo-confirm="Delete this chore and its history?">
+  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+  <button type="submit" class="btn-outline text-red-600">
     Delete chore
-  </a>
-</p>
+  </button>
+</form>

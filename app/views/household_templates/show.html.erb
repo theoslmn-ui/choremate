@@ -1,80 +1,64 @@
 <nav aria-label="breadcrumb">
   <ul>
-    <li><a href="/households">Households</a></li>
-    <li>Household #<%= @the_household.id %></li>
+    <li><a href="/">Home</a></li>
+    <li>Household</li>
   </ul>
 </nav>
 
 <div class="card">
   <header>
     <h1>
-      Household #<%= @the_household.id %> details
+      <%= @the_household.name %>
     </h1>
   </header>
 
-  <dl>
-    <dt>
-      Name
-    </dt>
-    <dd>
-      <%= @the_household.name %>
-    </dd>
-
-    <dt>
-      Invite code
-    </dt>
-    <dd>
-      <%= @the_household.invite_code %>
-    </dd>
-
-    <dt>
-      Created at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_household.created_at) %> ago
-    </dd>
-
-    <dt>
-      Updated at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_household.updated_at) %> ago
-    </dd>
-  </dl>
-
   <p>
-    <a href="/delete_household/<%= @the_household.id %>" class="btn btn-outline">
-      Delete household
-    </a>
+    To invite a roommate, have them sign up and enter this code:
+  </p>
+
+  <p class="text-3xl font-mono tracking-widest">
+    <strong><%= @the_household.invite_code %></strong>
   </p>
 </div>
 
 <div class="card">
   <header>
     <h2>
-      Edit household
+      Roommates
     </h2>
   </header>
 
-  <form action="/modify_household/<%= @the_household.id %>" method="post">
-    <div>
-      <label for="name_field">
-        Name
-      </label>
+  <ul>
+    <% @list_of_roommates.each do |a_roommate| %>
+      <li class="flex items-center gap-2">
+        <span>
+          <%= a_roommate.name %>
+          <% if a_roommate.id == current_user.id %>
+            (you)
+          <% end %>
+          <% if a_roommate.away_now? %>
+            <span class="text-gray-500">· away until <%= a_roommate.away_until.strftime("%b %-d") %></span>
+          <% end %>
+        </span>
 
-      <input type="text" id="name_field" name="name_param" value="<%= @the_household.name %>">
-    </div>
+        <% if a_roommate.id != current_user.id %>
+          <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-    <div>
-      <label for="invite_code_field">
-        Invite code
-      </label>
-
-      <input type="text" id="invite_code_field" name="invite_code_param" value="<%= @the_household.invite_code %>">
-    </div>
-
-    <button type="submit">
-      Update household
-    </button>
-  </form>
+            <button type="submit" class="nav-link text-red-600">
+              Remove
+            </button>
+          </form>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
 </div>
+
+<form action="/leave_household" method="post" data-turbo-confirm="Leave <%= @the_household.name %>?">
+  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+  <button type="submit" class="btn-outline">
+    Leave household
+  </button>
+</form>

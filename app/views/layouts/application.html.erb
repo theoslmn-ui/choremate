@@ -44,6 +44,18 @@
 
           <ul>
             <% if current_user.present? %>
+              <% if current_user.household.present? %>
+                <li>
+                  <a href="/history">
+                    History
+                  </a>
+                </li>
+                <li>
+                  <a href="/household">
+                    Household
+                  </a>
+                </li>
+              <% end %>
               <li>
                 <a href="/away">
                   Away

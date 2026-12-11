@@ -1,56 +1,87 @@
 class HouseholdsController < ApplicationController
-  def index
-    matching_households = Household.all
-
-    @list_of_households = matching_households.order({ :created_at => :desc })
-
-    render({ :template => "household_templates/index" })
-  end
-
+  # My household: its invite code and roommates.
   def show
-    the_id = params.fetch("path_id")
+    @the_household = current_user.household
 
-    matching_households = Household.where({ :id => the_id })
+    if @the_household.nil?
+      redirect_to("/")
+      return
+    end
 
-    @the_household = matching_households.at(0)
+    @list_of_roommates = @the_household.users.order({ :id => :asc })
 
     render({ :template => "household_templates/show" })
   end
 
+  # Start a new household and join it.
   def create
+    if current_user.household.present?
+      redirect_to("/household", { :alert => "You're already in a household. Leave it first." })
+      return
+    end
+
     the_household = Household.new
-    the_household.name = params.fetch("name_param")
-    the_household.invite_code = params.fetch("invite_code_param")
+    the_household.name = params.fetch("name_param", "").strip
 
     if the_household.valid?
       the_household.save
-      redirect_to("/households", { :notice => "Household created successfully." })
+      current_user.household_id = the_household.id
+      current_user.save
+      redirect_to("/household", { :notice => "#{the_household.name} is set up! Share the invite code with your roommates." })
     else
-      redirect_to("/households", { :alert => the_household.errors.full_messages.to_sentence })
+      redirect_to("/", { :alert => the_household.errors.full_messages.to_sentence })
     end
   end
 
-  def update
-    the_id = params.fetch("path_id")
-    the_household = Household.where({ :id => the_id }).at(0)
-
-    the_household.name = params.fetch("name_param")
-    the_household.invite_code = params.fetch("invite_code_param")
-
-    if the_household.valid?
-      the_household.save
-      redirect_to("/households/#{the_household.id}", { :notice => "Household updated successfully." } )
-    else
-      redirect_to("/households/#{the_household.id}", { :alert => the_household.errors.full_messages.to_sentence })
+  # Join a household with its invite code.
+  def join
+    if current_user.household.present?
+      redirect_to("/household", { :alert => "You're already in a household. Leave it first." })
+      return
     end
+
+    code = params.fetch("invite_code_param", "").strip.upcase
+    the_household = Household.where({ :invite_code => code }).at(0)
+
+    if the_household.nil?
+      redirect_to("/", { :alert => "No household has the code #{code}. Check it with your roommate." })
+      return
+    end
+
+    current_user.household_id = the_household.id
+    current_user.save
+
+    redirect_to("/", { :notice => "Welcome to #{the_household.name}!" })
   end
 
-  def destroy
-    the_id = params.fetch("path_id")
-    the_household = Household.where({ :id => the_id }).at(0)
+  # Take a roommate out of my household (for when someone moves out).
+  def remove_roommate
+    the_household = current_user.household
+    the_roommate = User.where({ :id => params.fetch("path_id"), :household_id => current_user.household_id }).at(0)
 
-    the_household.destroy
+    if the_household.nil? || the_roommate.nil?
+      redirect_to("/household", { :alert => "That person isn't in your household." })
+      return
+    end
 
-    redirect_to("/households", { :notice => "Household deleted successfully." } )
+    if the_roommate.id == current_user.id
+      redirect_to("/household", { :alert => "To take yourself out, use Leave household." })
+      return
+    end
+
+    the_household.remove_member(the_roommate)
+
+    redirect_to("/household", { :notice => "#{the_roommate.name} was removed. Their chores passed to the rest of you." })
+  end
+
+  # Leave my household.
+  def leave
+    the_household = current_user.household
+
+    if the_household.present?
+      the_household.remove_member(current_user)
+    end
+
+    redirect_to("/", { :notice => "You left #{the_household&.name || "the household"}." })
   end
 end

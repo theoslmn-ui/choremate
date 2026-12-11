@@ -1,18 +1,55 @@
+<h1>
+  Welcome, <%= current_user.name %>!
+</h1>
+
+<p>
+  You're not part of a household yet. Join your roommates, or start one for your place.
+</p>
+
 <div class="card">
   <header>
-    <h1>
-      Welcome, <%= current_user.name %>!
-    </h1>
+    <h2>
+      Join with an invite code
+    </h2>
   </header>
 
-  <p>
-    You're not part of a household yet. Create one for your place, or ask a roommate for
-    your household's invite code.
-  </p>
+  <form action="/join_household" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
-  <p>
-    <a href="/households">
-      Set up a household
-    </a>
-  </p>
+    <div>
+      <label for="invite_code_field">
+        Invite code (ask a roommate; it's on their Household page)
+      </label>
+
+      <input type="text" id="invite_code_field" name="invite_code_param" placeholder="MAPLE1" required class="uppercase">
+    </div>
+
+    <button type="submit">
+      Join
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Start a new household
+    </h2>
+  </header>
+
+  <form action="/insert_household" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <div>
+      <label for="name_field">
+        Name your place
+      </label>
+
+      <input type="text" id="name_field" name="name_param" placeholder="Maple St Apartment" required>
+    </div>
+
+    <button type="submit">
+      Create household
+    </button>
+  </form>
 </div>
