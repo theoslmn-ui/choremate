@@ -1,0 +1,76 @@
+class ChoresController < ApplicationController
+  def index
+    matching_chores = Chore.all
+
+    @list_of_chores = matching_chores.order({ :created_at => :desc })
+
+    render({ :template => "chore_templates/index" })
+  end
+
+  def show
+    the_id = params.fetch("path_id")
+
+    matching_chores = Chore.where({ :id => the_id })
+
+    @the_chore = matching_chores.at(0)
+
+    render({ :template => "chore_templates/show" })
+  end
+
+  def create
+    the_chore = Chore.new
+    the_chore.household_id = params.fetch("household_id_param")
+    the_chore.name = params.fetch("name_param")
+    the_chore.description = params.fetch("description_param")
+    the_chore.schedule_type = params.fetch("schedule_type_param")
+    the_chore.times_per_period = params.fetch("times_per_period_param")
+    the_chore.period = params.fetch("period_param")
+    the_chore.next_due_on = params.fetch("next_due_on_param")
+    the_chore.current_assignee_id = params.fetch("current_assignee_id_param")
+    the_chore.flagged_at = params.fetch("flagged_at_param")
+    the_chore.flagged_by_id = params.fetch("flagged_by_id_param")
+    the_chore.due_soon_reminded_at = params.fetch("due_soon_reminded_at_param")
+    the_chore.overdue_reminded_at = params.fetch("overdue_reminded_at_param")
+
+    if the_chore.valid?
+      the_chore.save
+      redirect_to("/chores", { :notice => "Chore created successfully." })
+    else
+      redirect_to("/chores", { :alert => the_chore.errors.full_messages.to_sentence })
+    end
+  end
+
+  def update
+    the_id = params.fetch("path_id")
+    the_chore = Chore.where({ :id => the_id }).at(0)
+
+    the_chore.household_id = params.fetch("household_id_param")
+    the_chore.name = params.fetch("name_param")
+    the_chore.description = params.fetch("description_param")
+    the_chore.schedule_type = params.fetch("schedule_type_param")
+    the_chore.times_per_period = params.fetch("times_per_period_param")
+    the_chore.period = params.fetch("period_param")
+    the_chore.next_due_on = params.fetch("next_due_on_param")
+    the_chore.current_assignee_id = params.fetch("current_assignee_id_param")
+    the_chore.flagged_at = params.fetch("flagged_at_param")
+    the_chore.flagged_by_id = params.fetch("flagged_by_id_param")
+    the_chore.due_soon_reminded_at = params.fetch("due_soon_reminded_at_param")
+    the_chore.overdue_reminded_at = params.fetch("overdue_reminded_at_param")
+
+    if the_chore.valid?
+      the_chore.save
+      redirect_to("/chores/#{the_chore.id}", { :notice => "Chore updated successfully." } )
+    else
+      redirect_to("/chores/#{the_chore.id}", { :alert => the_chore.errors.full_messages.to_sentence })
+    end
+  end
+
+  def destroy
+    the_id = params.fetch("path_id")
+    the_chore = Chore.where({ :id => the_id }).at(0)
+
+    the_chore.destroy
+
+    redirect_to("/chores", { :notice => "Chore deleted successfully." } )
+  end
+end

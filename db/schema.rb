@@ -10,9 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_192830) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_192836) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "chores", force: :cascade do |t|
+    t.integer "household_id"
+    t.string "name"
+    t.text "description"
+    t.string "schedule_type"
+    t.integer "times_per_period"
+    t.string "period"
+    t.date "next_due_on"
+    t.integer "current_assignee_id"
+    t.datetime "flagged_at"
+    t.integer "flagged_by_id"
+    t.datetime "due_soon_reminded_at"
+    t.datetime "overdue_reminded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
 
   create_table "households", force: :cascade do |t|
     t.string "name"

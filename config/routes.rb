@@ -1,4 +1,23 @@
 Rails.application.routes.draw do
+  # Routes for the Chore resource:
+
+  # CREATE
+  post("/insert_chore", { :controller => "chores", :action => "create" })
+
+  # READ
+  get("/chores", { :controller => "chores", :action => "index" })
+
+  get("/chores/:path_id", { :controller => "chores", :action => "show" })
+
+  # UPDATE
+
+  post("/modify_chore/:path_id", { :controller => "chores", :action => "update" })
+
+  # DELETE
+  get("/delete_chore/:path_id", { :controller => "chores", :action => "destroy" })
+
+  #------------------------------
+
   # Routes for the Household resource:
 
   # CREATE

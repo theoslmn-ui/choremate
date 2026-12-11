@@ -1,0 +1,230 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/chores">Chores</a></li>
+    <li>Chore #<%= @the_chore.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Chore #<%= @the_chore.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Household
+    </dt>
+    <dd>
+      <%= @the_chore.household_id %>
+    </dd>
+
+    <dt>
+      Name
+    </dt>
+    <dd>
+      <%= @the_chore.name %>
+    </dd>
+
+    <dt>
+      Description
+    </dt>
+    <dd>
+      <%= @the_chore.description %>
+    </dd>
+
+    <dt>
+      Schedule type
+    </dt>
+    <dd>
+      <%= @the_chore.schedule_type %>
+    </dd>
+
+    <dt>
+      Times per period
+    </dt>
+    <dd>
+      <%= @the_chore.times_per_period %>
+    </dd>
+
+    <dt>
+      Period
+    </dt>
+    <dd>
+      <%= @the_chore.period %>
+    </dd>
+
+    <dt>
+      Next due on
+    </dt>
+    <dd>
+      <%= @the_chore.next_due_on %>
+    </dd>
+
+    <dt>
+      Current assignee
+    </dt>
+    <dd>
+      <%= @the_chore.current_assignee_id %>
+    </dd>
+
+    <dt>
+      Flagged at
+    </dt>
+    <dd>
+      <%= @the_chore.flagged_at %>
+    </dd>
+
+    <dt>
+      Flagged by
+    </dt>
+    <dd>
+      <%= @the_chore.flagged_by_id %>
+    </dd>
+
+    <dt>
+      Due soon reminded at
+    </dt>
+    <dd>
+      <%= @the_chore.due_soon_reminded_at %>
+    </dd>
+
+    <dt>
+      Overdue reminded at
+    </dt>
+    <dd>
+      <%= @the_chore.overdue_reminded_at %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_chore.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_chore.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_chore/<%= @the_chore.id %>" class="btn btn-outline">
+      Delete chore
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit chore
+    </h2>
+  </header>
+
+  <form action="/modify_chore/<%= @the_chore.id %>" method="post">
+    <div>
+      <label for="household_id_field">
+        Household
+      </label>
+
+      <input type="number" id="household_id_field" name="household_id_param" value="<%= @the_chore.household_id %>">
+    </div>
+
+    <div>
+      <label for="name_field">
+        Name
+      </label>
+
+      <input type="text" id="name_field" name="name_param" value="<%= @the_chore.name %>">
+    </div>
+
+    <div>
+      <label for="description_field">
+        Description
+      </label>
+
+      <textarea id="description_field" name="description_param"><%= @the_chore.description %></textarea>
+    </div>
+
+    <div>
+      <label for="schedule_type_field">
+        Schedule type
+      </label>
+
+      <input type="text" id="schedule_type_field" name="schedule_type_param" value="<%= @the_chore.schedule_type %>">
+    </div>
+
+    <div>
+      <label for="times_per_period_field">
+        Times per period
+      </label>
+
+      <input type="number" id="times_per_period_field" name="times_per_period_param" value="<%= @the_chore.times_per_period %>">
+    </div>
+
+    <div>
+      <label for="period_field">
+        Period
+      </label>
+
+      <input type="text" id="period_field" name="period_param" value="<%= @the_chore.period %>">
+    </div>
+
+    <div>
+      <label for="next_due_on_field">
+        Next due on
+      </label>
+
+      <input type="date" id="next_due_on_field" name="next_due_on_param" value="<%= @the_chore.next_due_on %>">
+    </div>
+
+    <div>
+      <label for="current_assignee_id_field">
+        Current assignee
+      </label>
+
+      <input type="number" id="current_assignee_id_field" name="current_assignee_id_param" value="<%= @the_chore.current_assignee_id %>">
+    </div>
+
+    <div>
+      <label for="flagged_at_field">
+        Flagged at
+      </label>
+
+      <input type="datetime-local" id="flagged_at_field" name="flagged_at_param" value="<%= @the_chore.flagged_at %>">
+    </div>
+
+    <div>
+      <label for="flagged_by_id_field">
+        Flagged by
+      </label>
+
+      <input type="number" id="flagged_by_id_field" name="flagged_by_id_param" value="<%= @the_chore.flagged_by_id %>">
+    </div>
+
+    <div>
+      <label for="due_soon_reminded_at_field">
+        Due soon reminded at
+      </label>
+
+      <input type="datetime-local" id="due_soon_reminded_at_field" name="due_soon_reminded_at_param" value="<%= @the_chore.due_soon_reminded_at %>">
+    </div>
+
+    <div>
+      <label for="overdue_reminded_at_field">
+        Overdue reminded at
+      </label>
+
+      <input type="datetime-local" id="overdue_reminded_at_field" name="overdue_reminded_at_param" value="<%= @the_chore.overdue_reminded_at %>">
+    </div>
+
+    <button type="submit">
+      Update chore
+    </button>
+  </form>
+</div>
