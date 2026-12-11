@@ -1,0 +1,16 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li>Add a chore</li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Add a chore
+    </h1>
+  </header>
+
+  <%= render({ :partial => "chore_templates/form", :locals => { :chore => @the_chore, :form_action => "/insert_chore", :button_label => "Add chore" } }) %>
+</div>

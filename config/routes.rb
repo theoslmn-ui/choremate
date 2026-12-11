@@ -47,6 +47,14 @@ Rails.application.routes.draw do
   # Mark a chore done: records who did it and passes the turn on.
   post("/complete_chore/:path_id", { :controller => "chores", :action => "complete" })
 
+  # Flag a chore so whoever's turn it is knows it needs doing now; again to remove the flag.
+  post("/flag_chore/:path_id", { :controller => "chores", :action => "flag" })
+
+  # The add and edit forms. "/chores/new" must come before "/chores/:path_id",
+  # or Rails would think "new" is a chore's id.
+  get("/chores/new", { :controller => "chores", :action => "new" })
+  get("/chores/:path_id/edit", { :controller => "chores", :action => "edit" })
+
   # CREATE
   post("/insert_chore", { :controller => "chores", :action => "create" })
 

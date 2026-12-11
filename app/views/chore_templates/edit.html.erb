@@ -1,0 +1,23 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/chores/<%= @the_chore.id %>"><%= @the_chore.name_was %></a></li>
+    <li>Edit</li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Edit chore
+    </h1>
+  </header>
+
+  <%= render({ :partial => "chore_templates/form", :locals => { :chore => @the_chore, :form_action => "/modify_chore/#{@the_chore.id}", :button_label => "Save changes" } }) %>
+</div>
+
+<p>
+  <a href="/delete_chore/<%= @the_chore.id %>" class="text-red-600" data-turbo-confirm="Delete this chore and its history?">
+    Delete chore
+  </a>
+</p>

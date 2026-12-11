@@ -1,0 +1,120 @@
+<%# The add and edit chore pages both use this form.
+    Locals: chore, form_action (where it submits), button_label. %>
+
+<% if chore.errors.any? %>
+  <div class="text-red-600">
+    <%= chore.errors.full_messages.to_sentence %>
+  </div>
+<% end %>
+
+<form action="<%= form_action %>" method="post">
+  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+  <div>
+    <label>Household</label>
+    <p><strong><%= current_user.household.name %></strong></p>
+  </div>
+
+  <div>
+    <label for="name_field">
+      What's the chore?
+    </label>
+
+    <input type="text" id="name_field" name="name_param" value="<%= chore.name %>" placeholder="Clean the bathroom" required>
+  </div>
+
+  <div>
+    <label for="description_field">
+      Notes (optional)
+    </label>
+
+    <textarea id="description_field" name="description_param" rows="2" placeholder="Where the supplies are, how to do it..."><%= chore.description %></textarea>
+  </div>
+
+  <% selected_repeat = chore.scheduled? ? chore.period : "as_needed" %>
+
+  <div>
+    <label for="repeats_field">
+      Repeats
+    </label>
+
+    <select id="repeats_field" name="repeats_param">
+      <% Chore::REPEAT_CHOICES.each do |label, value| %>
+        <option value="<%= value %>" <%= "selected" if value == selected_repeat %>><%= label %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div>
+    <label for="repeat_every_field">
+      Every how many? (1 = every time; 2 with Weekly = every 2 weeks)
+    </label>
+
+    <input type="number" id="repeat_every_field" name="repeat_every_param" min="1" value="<%= chore.repeat_every || 1 %>">
+  </div>
+
+  <div>
+    <% if chore.next_due_on.present? && chore.persisted? %>
+      <label>Next due</label>
+      <p>
+        <%= chore.next_due_on.strftime("%A, %B %-d, %Y") %>
+        <br>
+        <small class="text-gray-500">This moves forward by itself each time the chore is marked done.</small>
+      </p>
+    <% else %>
+      <label for="next_due_on_field">
+        First due on (for repeating chores)
+      </label>
+
+      <input type="date" id="next_due_on_field" name="next_due_on_param" value="<%= (chore.next_due_on || Date.current).iso8601 %>">
+    <% end %>
+  </div>
+
+  <div>
+    <label for="current_assignee_id_field">
+      Whose turn is it first?
+    </label>
+
+    <select id="current_assignee_id_field" name="current_assignee_id_param">
+      <% current_user.household.users.order({ :id => :asc }).each do |a_roommate| %>
+        <option value="<%= a_roommate.id %>" <%= "selected" if a_roommate.id == (chore.current_assignee_id || current_user.id) %>><%= a_roommate.name %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div>
+    <label for="steps_field">
+      Checklist steps (optional, one per line)
+    </label>
+
+    <textarea id="steps_field" name="steps_param" rows="4" placeholder="Scrub the toilet&#10;Wipe the sink&#10;Mop the floor"><%= chore.chore_steps.order({ :position => :asc }).map(&:title).join("\n") if chore.persisted? %></textarea>
+  </div>
+
+  <div>
+    <label for="remind_days_before_field">
+      Remind whoever's turn it is
+    </label>
+
+    <select id="remind_days_before_field" name="remind_days_before_param">
+      <% Chore::REMIND_BEFORE_CHOICES.each do |label, value| %>
+        <option value="<%= value %>" <%= "selected" if value == chore.remind_days_before %>><%= label %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <div>
+    <label for="overdue_remind_every_days_field">
+      If it's overdue, remind them
+    </label>
+
+    <select id="overdue_remind_every_days_field" name="overdue_remind_every_days_param">
+      <% Chore::OVERDUE_REMIND_CHOICES.each do |label, value| %>
+        <option value="<%= value %>" <%= "selected" if value == chore.overdue_remind_every_days %>><%= label %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <button type="submit">
+    <%= button_label %>
+  </button>
+</form>
