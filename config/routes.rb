@@ -22,6 +22,9 @@ Rails.application.routes.draw do
 
   # Routes for the Chore step resource:
 
+  # Tick or untick one step of a chore's checklist.
+  post("/toggle_chore_step/:path_id", { :controller => "chore_steps", :action => "toggle" })
+
   # CREATE
   post("/insert_chore_step", { :controller => "chore_steps", :action => "create" })
 

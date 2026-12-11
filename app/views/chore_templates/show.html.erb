@@ -70,8 +70,17 @@
     <ul>
       <% @list_of_steps.each do |a_step| %>
         <li>
-          <%= a_step.checked ? "☑" : "☐" %>
-          <%= a_step.title %>
+          <form action="/toggle_chore_step/<%= a_step.id %>" method="post" class="inline">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+            <button type="submit" class="nav-link" title="<%= a_step.checked ? "Untick" : "Tick" %> this step">
+              <%= a_step.checked ? "☑" : "☐" %>
+            </button>
+          </form>
+
+          <span class="<%= "line-through text-gray-500" if a_step.checked %>">
+            <%= a_step.title %>
+          </span>
         </li>
       <% end %>
     </ul>
