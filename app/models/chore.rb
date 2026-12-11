@@ -129,16 +129,23 @@ class Chore < ApplicationRecord
         next
       end
 
-      if a_chore.overdue_reminder_needed?
-        ChoreMailer.overdue(a_chore).deliver_now
-        a_chore.overdue_reminded_at = Time.current
-        a_chore.save
-        sent.push("Overdue: #{a_chore.name} -> #{a_chore.current_assignee.name}")
-      elsif a_chore.due_soon_reminder_needed?
-        ChoreMailer.due_soon(a_chore).deliver_now
-        a_chore.due_soon_reminded_at = Time.current
-        a_chore.save
-        sent.push("Due soon: #{a_chore.name} -> #{a_chore.current_assignee.name}")
+      # One email that can't be delivered (say, to an address the mail service refuses)
+      # shouldn't stop everyone else's reminders, so a failure is noted and skipped.
+      # The chore isn't marked as reminded, so it's tried again the next day.
+      begin
+        if a_chore.overdue_reminder_needed?
+          ChoreMailer.overdue(a_chore).deliver_now
+          a_chore.overdue_reminded_at = Time.current
+          a_chore.save
+          sent.push("Overdue: #{a_chore.name} -> #{a_chore.current_assignee.name}")
+        elsif a_chore.due_soon_reminder_needed?
+          ChoreMailer.due_soon(a_chore).deliver_now
+          a_chore.due_soon_reminded_at = Time.current
+          a_chore.save
+          sent.push("Due soon: #{a_chore.name} -> #{a_chore.current_assignee.name}")
+        end
+      rescue StandardError => error
+        Rails.logger.error("Reminder for chore #{a_chore.id} failed: #{error.message}")
       end
     end
 

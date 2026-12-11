@@ -3,8 +3,10 @@
 ## Before you record
 
 1. In the codespace terminal, reset the demo data: `rake sample_data`
-2. Open the app (Ports tab → port 3000 → globe icon), or your Render URL if it's deployed.
-   On Render, open it a minute early: the free plan takes up to a minute to wake up.
+2. Record in the **codespace** app (Ports tab → port 3000 → globe icon), not the live site:
+   the email previews in section 5 only exist there, and the demo roommates' @example.com
+   addresses can't receive real email. In another tab, open https://choremate.onrender.com
+   a minute early (the free plan takes up to a minute to wake up) for the last 10 seconds.
 3. Sign in as **carol@example.com** (every password is `appdev`).
 4. Open a second browser window (or a private window) signed in as **alice@example.com**,
    for the household part.
@@ -56,7 +58,6 @@ household you never see from Maple St.
   **overdue** too:
   > "Every day the app also sends 'coming up' and 'overdue' reminders, based on each
   > chore's settings. A free GitHub Actions schedule triggers them."
-  (On Render with Resend set up, show the real email in your inbox instead.)
 
 ## 6. Away dates (2:40–3:05)
 
@@ -78,6 +79,8 @@ household you never see from Maple St.
 - Scroll to **History** on the home page: the bar chart shows who did how much in the
   last 30 days. Click a name to see just their chores.
   > "So when someone says 'I always do the dishes', you can check."
+- Switch to the **choremate.onrender.com** tab:
+  > "And it's live: anyone can sign up at choremate.onrender.com."
 - Close:
   > "It's built with Rails 8, Devise for accounts and Postgres. Emails go through
   > Resend, and a GitHub Actions schedule triggers the reminders. Thanks for watching."
@@ -88,5 +91,5 @@ household you never see from Maple St.
 
 - [ ] Screencast uploaded as **Unlisted** on YouTube (or Drive/Dropbox, "anyone with the link")
 - [ ] GitHub URL: https://github.com/theoslmn-ui/choremate (make sure graders can open it)
-- [ ] Render URL (optional): https://choremate.onrender.com, or whatever name Render gave it
+- [ ] Render URL (optional): https://choremate.onrender.com
 - [ ] Showcase: may they share your screencast with future students? (yes or no, your call)
