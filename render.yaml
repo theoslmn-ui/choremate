@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: my-app-name # the name of this service, you should change this
+    name: choremate # becomes choremate.onrender.com if that name is free
     runtime: docker # use Dockerfile for deployment
     plan: free # make sure to set this to free or you'll get billed $$$
     region: ohio # set this to the SAME region as your database, near your users (Neon "AWS US East (Ohio)" = ohio) to avoid slow cross-region queries
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /up # wait for Rails to boot before sending visitors
     envVars: # this section sets some ENV variables needed by Render for deployment
       - key: SECRET_KEY_BASE
         generateValue: true
@@ -21,3 +22,8 @@ services:
         value: "true" # Run background jobs in same process
       - key: BUNDLE_WITHOUT
         value: "development:test" # Don't install dev/test gems in production
+      # ChoreMate's daily reminder emails: GitHub Actions calls POST /send_reminders with this
+      # secret (copy it from Render's Environment tab into the repo's REMINDERS_TOKEN secret).
+      - key: REMINDERS_TOKEN
+        generateValue: true
+      # Add RESEND_API_KEY yourself in Render's Environment tab to turn on real emails.

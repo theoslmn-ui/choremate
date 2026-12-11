@@ -117,6 +117,34 @@ class Chore < ApplicationRecord
 
   # Reminder emails. The send_reminders rake task asks these each time it runs.
 
+  # Email whoever's turn it is about chores that are coming up or overdue.
+  # Used by `rake send_reminders` and by the daily /send_reminders URL.
+  # Returns one line per email sent, like "Overdue: Clean the bathroom -> Dave".
+  def self.send_reminders
+    sent = []
+
+    Chore.where({ :schedule_type => "scheduled" }).includes(:current_assignee).find_each do |a_chore|
+      # Nobody to remind, or they're away (the rotation will have passed it on).
+      if a_chore.current_assignee.nil? || a_chore.current_assignee.away_now?
+        next
+      end
+
+      if a_chore.overdue_reminder_needed?
+        ChoreMailer.overdue(a_chore).deliver_now
+        a_chore.overdue_reminded_at = Time.current
+        a_chore.save
+        sent.push("Overdue: #{a_chore.name} -> #{a_chore.current_assignee.name}")
+      elsif a_chore.due_soon_reminder_needed?
+        ChoreMailer.due_soon(a_chore).deliver_now
+        a_chore.due_soon_reminded_at = Time.current
+        a_chore.save
+        sent.push("Due soon: #{a_chore.name} -> #{a_chore.current_assignee.name}")
+      end
+    end
+
+    return sent
+  end
+
   # Time for the "coming up" email? That's from `remind_days_before` days before the due
   # date until the due date itself, once per due date.
   def due_soon_reminder_needed?

@@ -1,0 +1,33 @@
+# Sends ChoreMate's reminder emails once a day, for free, by calling the live app.
+#
+# Set up once, in GitHub: Settings > Secrets and variables > Actions > New repository secret
+#   APP_URL          your Render address, like https://choremate.onrender.com
+#   REMINDERS_TOKEN  the REMINDERS_TOKEN value from Render's Environment tab
+#
+# Until both secrets exist, this does nothing. You can also run it by hand from the
+# Actions tab ("Run workflow").
+name: Daily reminders
+
+on:
+  schedule:
+    - cron: "0 14 * * *" # every day at 14:00 UTC = 8am in Chicago (9am in summer)
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /send_reminders
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          REMINDERS_TOKEN: ${{ secrets.REMINDERS_TOKEN }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$REMINDERS_TOKEN" ]; then
+            echo "APP_URL or REMINDERS_TOKEN isn't set up yet, so there's nothing to do."
+            exit 0
+          fi
+
+          # Render's free plan sleeps when idle; the first request can take a minute to wake it.
+          curl --fail --silent --show-error --max-time 150 --retry 3 --retry-delay 20 --retry-all-errors \
+            -X POST -H "Authorization: Bearer $REMINDERS_TOKEN" \
+            "$APP_URL/send_reminders"

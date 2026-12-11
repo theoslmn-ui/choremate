@@ -33,6 +33,9 @@ Rails.application.routes.draw do
   #------------------------------
   # My household
 
+  # Daily reminder emails, called by GitHub Actions with a secret token (not a page)
+  post("/send_reminders", { :controller => "reminders", :action => "create" })
+
   get("/household", { :controller => "households", :action => "show" })
   post("/insert_household", { :controller => "households", :action => "create" })
   post("/leave_household", { :controller => "households", :action => "leave" })

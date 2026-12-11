@@ -55,3 +55,4 @@ group :test do
 end
 
 gem "devise", "~> 5.0"
+gem "resend" # Sends emails through Resend's web API in production

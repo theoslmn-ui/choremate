@@ -33,7 +33,8 @@ module Rails8Template
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Due dates and "today" use this time zone (otherwise UTC, where "today" ends at 6–7pm in Chicago).
+    config.time_zone = ENV.fetch("TIME_ZONE", "Central Time (US & Canada)")
     # config.eager_load_paths << Rails.root.join("extras")
     config.generators do |g|
       g.test_framework nil
