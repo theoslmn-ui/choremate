@@ -2,27 +2,36 @@
 #
 # Table name: chores
 #
-#  id                   :bigint           not null, primary key
-#  description          :text
-#  due_soon_reminded_at :datetime
-#  flagged_at           :datetime
-#  name                 :string
-#  next_due_on          :date
-#  overdue_reminded_at  :datetime
-#  period               :string
-#  schedule_type        :string
-#  times_per_period     :integer
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  current_assignee_id  :integer
-#  flagged_by_id        :integer
-#  household_id         :integer
+#  id                        :bigint           not null, primary key
+#  description               :text
+#  due_soon_reminded_at      :datetime
+#  flagged_at                :datetime
+#  name                      :string
+#  next_due_on               :date
+#  overdue_remind_every_days :integer          default(1)
+#  overdue_reminded_at       :datetime
+#  period                    :string
+#  remind_days_before        :integer          default(1)
+#  repeat_every              :integer
+#  schedule_type             :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  current_assignee_id       :integer
+#  flagged_by_id             :integer
+#  household_id              :integer
 #
 class Chore < ApplicationRecord
   validates(:name, presence: true)
   validates(:schedule_type, inclusion: { in: ["scheduled", "as_needed"] })
-  validates(:period, inclusion: { in: ["day", "week", "month"] }, allow_blank: true)
-  validates(:times_per_period, numericality: { only_integer: true, greater_than: 0 }, allow_blank: true)
+  validates(:period, inclusion: { in: ["day", "week", "month", "year"] }, allow_blank: true)
+  validates(:repeat_every, numericality: { only_integer: true, greater_than: 0 }, allow_blank: true)
+  validates(:remind_days_before, inclusion: { in: [0, 1, 2, 7] }, allow_blank: true)
+  validates(:overdue_remind_every_days, inclusion: { in: [1, 2, 7] }, allow_blank: true)
+
+  # A repeating chore needs to know how often, and when it's first due.
+  validates(:period, presence: true, if: :scheduled?)
+  validates(:repeat_every, presence: true, if: :scheduled?)
+  validates(:next_due_on, presence: true, if: :scheduled?)
 
   belongs_to(:household, class_name: "Household", foreign_key: "household_id")
   belongs_to(:current_assignee, class_name: "User", foreign_key: "current_assignee_id", optional: true)
@@ -60,23 +69,50 @@ class Chore < ApplicationRecord
     end
   end
 
-  # "Once a day", "Twice a week", "3 times a month", or "When needed".
+  # The choices the chore form offers, as [label, value] pairs for a dropdown.
+  REPEAT_CHOICES = [["Daily", "day"], ["Weekly", "week"], ["Monthly", "month"], ["Yearly", "year"], ["When needed (no schedule)", "as_needed"]]
+  REMIND_BEFORE_CHOICES = [["On the day it's due", 0], ["1 day before", 1], ["2 days before", 2], ["1 week before", 7], ["Don't remind", nil]]
+  OVERDUE_REMIND_CHOICES = [["Every day until it's done", 1], ["Every 2 days", 2], ["Once a week", 7], ["Don't remind", nil]]
+
+  # "Every day", "Every 2 weeks", "Every year", or "When needed".
   def frequency_in_words
     if !self.scheduled?
       return "When needed"
     end
 
-    times = { 1 => "Once", 2 => "Twice" }.fetch(self.times_per_period, "#{self.times_per_period} times")
-    return "#{times} a #{self.period}"
+    if self.repeat_every.to_i <= 1
+      return "Every #{self.period}"
+    else
+      return "Every #{self.repeat_every} #{self.period.pluralize}"
+    end
   end
 
-  # Days between one time and the next: "twice a week" is every 4 days (7 / 2, rounded),
-  # "3 times a month" every 10. Never less than 1 day.
-  def days_between
-    days_in_period = { "day" => 1, "week" => 7, "month" => 30 }.fetch(self.period, 7)
-    times = [self.times_per_period.to_i, 1].max
+  # The date one repeat after `date`: a day, 2 weeks, a month, a year...
+  # Months and years follow the calendar, so the 31st becomes the last day of a short month.
+  def one_repeat_after(date)
+    amount = [self.repeat_every.to_i, 1].max
 
-    return [(days_in_period.to_f / times).round, 1].max
+    if self.period == "day"
+      return date + amount.days
+    elsif self.period == "week"
+      return date + amount.weeks
+    elsif self.period == "month"
+      return date + amount.months
+    else
+      return date + amount.years
+    end
+  end
+
+  # The next due date after the chore is done. Like a calendar repeat, it steps on from
+  # the old due date (so "every Monday" stays on Mondays), skipping any dates already past.
+  def next_due_date
+    next_date = self.one_repeat_after(self.next_due_on || Date.current)
+
+    while next_date <= Date.current
+      next_date = self.one_repeat_after(next_date)
+    end
+
+    return next_date
   end
 
   # The roommate whose turn comes after the current one, in the order they joined,
@@ -118,7 +154,7 @@ class Chore < ApplicationRecord
     self.flagged_by_id = nil
 
     if self.scheduled?
-      self.next_due_on = Date.current + self.days_between
+      self.next_due_on = self.next_due_date
     end
 
     # The reminder emails start over for the new due date.

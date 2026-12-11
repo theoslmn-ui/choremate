@@ -68,25 +68,27 @@ task({ sample_data: :environment }) do
   chores = [
     {
       household: maple, name: "Clean the bathroom", schedule_type: "scheduled",
-      times_per_period: 1, period: "week", next_due_on: Date.current - 1.day, assignee: dave,
+      repeat_every: 1, period: "week", next_due_on: Date.current - 1.day, assignee: dave,
+      remind_days_before: 2, overdue_remind_every_days: 1,
       description: "Toilet, sink, mirror and floor. Products are under the sink.",
       steps: ["Scrub the toilet", "Wipe the sink and mirror", "Empty the bin", "Mop the floor"]
     },
     {
       household: maple, name: "Wash the dishes", schedule_type: "scheduled",
-      times_per_period: 1, period: "day", next_due_on: Date.current, assignee: carol,
+      repeat_every: 1, period: "day", next_due_on: Date.current, assignee: carol,
       description: "Everything in the sink, then wipe the counters.",
       steps: ["Wash and dry", "Put everything away", "Wipe the counters"]
     },
     {
       household: maple, name: "Vacuum the living room", schedule_type: "scheduled",
-      times_per_period: 2, period: "week", next_due_on: Date.current + 1.day, assignee: bob,
+      repeat_every: 3, period: "day", next_due_on: Date.current + 1.day, assignee: bob,
       description: "Move the coffee table and get under the couch.",
       steps: ["Move the coffee table", "Vacuum", "Empty the vacuum"]
     },
     {
       household: maple, name: "Water the plants", schedule_type: "scheduled",
-      times_per_period: 1, period: "week", next_due_on: Date.current + 4.days, assignee: bob,
+      repeat_every: 1, period: "week", next_due_on: Date.current + 4.days, assignee: bob,
+      remind_days_before: nil, overdue_remind_every_days: nil,
       description: "The fern by the window needs the most water.",
       steps: []
     },
@@ -104,13 +106,13 @@ task({ sample_data: :environment }) do
     },
     {
       household: oak, name: "Mow the lawn", schedule_type: "scheduled",
-      times_per_period: 1, period: "week", next_due_on: Date.current + 3.days, assignee: eve,
+      repeat_every: 1, period: "week", next_due_on: Date.current + 3.days, assignee: eve,
       description: "Front and back yard.",
       steps: ["Front yard", "Back yard", "Sweep the path"]
     },
     {
       household: oak, name: "Clean out the fridge", schedule_type: "scheduled",
-      times_per_period: 1, period: "month", next_due_on: Date.current + 12.days, assignee: frank,
+      repeat_every: 1, period: "month", next_due_on: Date.current + 12.days, assignee: frank,
       description: "Throw out anything expired and wipe the shelves.",
       steps: []
     }
@@ -122,7 +124,11 @@ task({ sample_data: :environment }) do
     chore.name = details.fetch(:name)
     chore.description = details.fetch(:description)
     chore.schedule_type = details.fetch(:schedule_type)
-    chore.times_per_period = details[:times_per_period]
+    chore.repeat_every = details[:repeat_every]
+    if details.key?(:remind_days_before)
+      chore.remind_days_before = details[:remind_days_before]
+      chore.overdue_remind_every_days = details[:overdue_remind_every_days]
+    end
     chore.period = details[:period]
     chore.next_due_on = details[:next_due_on]
     chore.current_assignee_id = details.fetch(:assignee).id
@@ -157,11 +163,9 @@ task({ sample_data: :environment }) do
 
   Chore.where(schedule_type: "scheduled").order(:id).each do |chore|
     members = chore.household.users.order(:id).to_a
-    gap = case chore.period
-          when "day" then 1.day
-          when "week" then (7 / chore.times_per_period).days
-          else 30.days
-          end
+    # How far apart past completions were: one repeat of the chore.
+    gap = chore.one_repeat_after(Date.current) - Date.current
+    gap = gap.days
 
     6.times do |i|
       completion = Completion.new
