@@ -32,14 +32,16 @@ erDiagram
         string name
         text description
         string schedule_type "scheduled | as_needed"
-        int times_per_period "e.g. 3"
-        string period "day | week | month"
-        date next_due_on "null when as_needed"
+        int repeat_every "every N periods, e.g. 2"
+        string period "day | week | month | year"
+        date next_due_on "null when as_needed; moves forward when done"
         int current_assignee_id FK "USER whose turn it is"
         datetime flagged_at "null = not flagged"
         int flagged_by_id FK "USER who flagged it"
+        int remind_days_before "0 = on the day; blank = never"
+        int overdue_remind_every_days "blank = never"
         datetime due_soon_reminded_at "email sent; reset when next_due_on moves"
-        datetime overdue_reminded_at "email sent; reset when next_due_on moves"
+        datetime overdue_reminded_at "last overdue email; reset when next_due_on moves"
     }
     CHORE_STEP {
         int id PK
@@ -63,7 +65,7 @@ erDiagram
 | 1, 19 | Add / edit / delete a chore | `CHORE` |
 | 2 | Description | `CHORE.description` |
 | 3 | Checklist of steps | `CHORE_STEP` (ordered by `position`) |
-| 4 | Repeat frequency | `CHORE.times_per_period` + `period`, `next_due_on` |
+| 4 | Repeat frequency | `CHORE.repeat_every` + `period` ("every 2 weeks"), first `next_due_on` picked on a calendar |
 | 5 | As-needed chores | `CHORE.schedule_type = as_needed` |
 | 6 | Assign responsible person | `CHORE.current_assignee_id` |
 | 7 | Turn moves to next person | On completion, set `current_assignee_id` to the next roommate in the household (ordered by when they joined), skipping anyone whose `away_from`–`away_until` covers today |
@@ -73,7 +75,7 @@ erDiagram
 | 12 | Mark chore done | New `COMPLETION` row |
 | 13 | Check off steps as I go | `CHORE_STEP.checked`; all reset to false on completion |
 | 14 | Last done and by whom | Latest `COMPLETION` per chore |
-| 15, 16 | Due-soon / overdue reminders | In-app: the home page highlights chores due soon or overdue (from `next_due_on`). Email: a rake task emails the assignee and stamps `due_soon_reminded_at` / `overdue_reminded_at` so each email goes out once |
+| 15, 16 | Due-soon / overdue reminders | In-app: the home page highlights chores due soon or overdue (from `next_due_on`). Email: a rake task emails the assignee and stamps `due_soon_reminded_at` / `overdue_reminded_at`. Each chore chooses when: `remind_days_before` and `overdue_remind_every_days` |
 | 17 | Invite roommates | `HOUSEHOLD.invite_code` |
 | 18 | Remove / add roommates | Clear or set `USER.household_id` (their completions stay) |
 | 20 | Private households | Everything hangs off `HOUSEHOLD`; users only see their own household's chores |
