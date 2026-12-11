@@ -1,123 +1,110 @@
 <nav aria-label="breadcrumb">
   <ul>
-    <li><a href="/chores">Chores</a></li>
-    <li>Chore #<%= @the_chore.id %></li>
+    <li><a href="/">Home</a></li>
+    <li><%= @the_chore.name %></li>
   </ul>
 </nav>
 
 <div class="card">
   <header>
     <h1>
-      Chore #<%= @the_chore.id %> details
+      <%= @the_chore.name %>
     </h1>
   </header>
 
+  <% if @the_chore.current_assignee_id == current_user.id %>
+    <p><strong>It's your turn.</strong></p>
+  <% elsif @the_chore.current_assignee.present? %>
+    <p>It's <strong><%= @the_chore.current_assignee.name %></strong>'s turn.</p>
+  <% end %>
+
   <dl>
     <dt>
-      Household
+      How often
     </dt>
     <dd>
-      <%= @the_chore.household_id %>
+      <%= @the_chore.frequency_in_words %>
     </dd>
 
-    <dt>
-      Name
-    </dt>
-    <dd>
-      <%= @the_chore.name %>
-    </dd>
+    <% if @the_chore.scheduled? && @the_chore.next_due_on.present? %>
+      <dt>
+        Next due
+      </dt>
+      <dd>
+        <%= @the_chore.next_due_on.strftime("%A, %B %-d") %>
+        <% if @the_chore.status == "overdue" %>
+          <span class="text-red-600">(overdue)</span>
+        <% end %>
+      </dd>
+    <% end %>
 
-    <dt>
-      Description
-    </dt>
-    <dd>
-      <%= @the_chore.description %>
-    </dd>
+    <% if @the_chore.flagged? %>
+      <dt>
+        Flagged
+      </dt>
+      <dd>
+        🚩 by <%= @the_chore.flagged_by&.name || "someone" %>,
+        <%= time_ago_in_words(@the_chore.flagged_at) %> ago
+      </dd>
+    <% end %>
 
-    <dt>
-      Schedule type
-    </dt>
-    <dd>
-      <%= @the_chore.schedule_type %>
-    </dd>
-
-    <dt>
-      Times per period
-    </dt>
-    <dd>
-      <%= @the_chore.times_per_period %>
-    </dd>
-
-    <dt>
-      Period
-    </dt>
-    <dd>
-      <%= @the_chore.period %>
-    </dd>
-
-    <dt>
-      Next due on
-    </dt>
-    <dd>
-      <%= @the_chore.next_due_on %>
-    </dd>
-
-    <dt>
-      Current assignee
-    </dt>
-    <dd>
-      <%= @the_chore.current_assignee_id %>
-    </dd>
-
-    <dt>
-      Flagged at
-    </dt>
-    <dd>
-      <%= @the_chore.flagged_at %>
-    </dd>
-
-    <dt>
-      Flagged by
-    </dt>
-    <dd>
-      <%= @the_chore.flagged_by_id %>
-    </dd>
-
-    <dt>
-      Due soon reminded at
-    </dt>
-    <dd>
-      <%= @the_chore.due_soon_reminded_at %>
-    </dd>
-
-    <dt>
-      Overdue reminded at
-    </dt>
-    <dd>
-      <%= @the_chore.overdue_reminded_at %>
-    </dd>
-
-    <dt>
-      Created at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_chore.created_at) %> ago
-    </dd>
-
-    <dt>
-      Updated at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_chore.updated_at) %> ago
-    </dd>
+    <% if @the_chore.description.present? %>
+      <dt>
+        Notes
+      </dt>
+      <dd>
+        <%= @the_chore.description %>
+      </dd>
+    <% end %>
   </dl>
-
-  <p>
-    <a href="/delete_chore/<%= @the_chore.id %>" class="btn btn-outline">
-      Delete chore
-    </a>
-  </p>
 </div>
+
+<% if @list_of_steps.any? %>
+  <div class="card">
+    <header>
+      <h2>
+        Checklist
+      </h2>
+    </header>
+
+    <ul>
+      <% @list_of_steps.each do |a_step| %>
+        <li>
+          <%= a_step.checked ? "☑" : "☐" %>
+          <%= a_step.title %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<div class="card">
+  <header>
+    <h2>
+      Recent history
+    </h2>
+  </header>
+
+  <% if @recent_completions.empty? %>
+    <p>Nobody has done this yet.</p>
+  <% else %>
+    <ul>
+      <% @recent_completions.each do |a_completion| %>
+        <li>
+          <%= a_completion.user&.name || "A former roommate" %>
+          · <%= a_completion.completed_at.strftime("%a %b %-d") %>
+          <span class="text-gray-500">(<%= time_ago_in_words(a_completion.completed_at) %> ago)</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
+<p>
+  <a href="/delete_chore/<%= @the_chore.id %>" class="btn btn-outline">
+    Delete chore
+  </a>
+</p>
 
 <div class="card">
   <header>

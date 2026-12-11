@@ -35,9 +35,17 @@ class ChoresController < ApplicationController
   def show
     the_id = params.fetch("path_id")
 
-    matching_chores = Chore.where({ :id => the_id })
+    # Look only among my household's chores, so nobody can open another household's
+    # chore by typing its number into the address bar.
+    @the_chore = my_household_chores.where({ :id => the_id }).at(0)
 
-    @the_chore = matching_chores.at(0)
+    if @the_chore.nil?
+      redirect_to("/", { :alert => "That chore isn't in your household." })
+      return
+    end
+
+    @list_of_steps = @the_chore.chore_steps.order({ :position => :asc })
+    @recent_completions = @the_chore.completions.includes(:user).order({ :completed_at => :desc }).limit(5)
 
     render({ :template => "chore_templates/show" })
   end
@@ -67,7 +75,12 @@ class ChoresController < ApplicationController
 
   def update
     the_id = params.fetch("path_id")
-    the_chore = Chore.where({ :id => the_id }).at(0)
+    the_chore = my_household_chores.where({ :id => the_id }).at(0)
+
+    if the_chore.nil?
+      redirect_to("/", { :alert => "That chore isn't in your household." })
+      return
+    end
 
     the_chore.household_id = params.fetch("household_id_param")
     the_chore.name = params.fetch("name_param")
@@ -92,10 +105,22 @@ class ChoresController < ApplicationController
 
   def destroy
     the_id = params.fetch("path_id")
-    the_chore = Chore.where({ :id => the_id }).at(0)
+    the_chore = my_household_chores.where({ :id => the_id }).at(0)
+
+    if the_chore.nil?
+      redirect_to("/", { :alert => "That chore isn't in your household." })
+      return
+    end
 
     the_chore.destroy
 
-    redirect_to("/chores", { :notice => "Chore deleted successfully." } )
+    redirect_to("/", { :notice => "Chore deleted." } )
+  end
+
+  private
+
+  # The chores in the signed-in user's household (none if they have no household yet).
+  def my_household_chores
+    return Chore.where({ :household_id => current_user.household_id })
   end
 end
