@@ -1,0 +1,80 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/households">Households</a></li>
+    <li>Household #<%= @the_household.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Household #<%= @the_household.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Name
+    </dt>
+    <dd>
+      <%= @the_household.name %>
+    </dd>
+
+    <dt>
+      Invite code
+    </dt>
+    <dd>
+      <%= @the_household.invite_code %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_household.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_household.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_household/<%= @the_household.id %>" class="btn btn-outline">
+      Delete household
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit household
+    </h2>
+  </header>
+
+  <form action="/modify_household/<%= @the_household.id %>" method="post">
+    <div>
+      <label for="name_field">
+        Name
+      </label>
+
+      <input type="text" id="name_field" name="name_param" value="<%= @the_household.name %>">
+    </div>
+
+    <div>
+      <label for="invite_code_field">
+        Invite code
+      </label>
+
+      <input type="text" id="invite_code_field" name="invite_code_param" value="<%= @the_household.invite_code %>">
+    </div>
+
+    <button type="submit">
+      Update household
+    </button>
+  </form>
+</div>
