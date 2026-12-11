@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_210000) do
     t.string "invite_code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "leader_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -211,6 +212,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_210000) do
     t.date "away_until"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "requested_household_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

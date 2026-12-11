@@ -38,9 +38,17 @@ Rails.application.routes.draw do
 
   get("/household", { :controller => "households", :action => "show" })
   post("/insert_household", { :controller => "households", :action => "create" })
-  post("/join_household", { :controller => "households", :action => "join" })
-  post("/remove_roommate/:path_id", { :controller => "households", :action => "remove_roommate" })
   post("/leave_household", { :controller => "households", :action => "leave" })
+
+  # Asking to join with an invite code (the leader accepts or declines)
+  post("/request_to_join", { :controller => "households", :action => "request_to_join" })
+  post("/cancel_join_request", { :controller => "households", :action => "cancel_request" })
+
+  # Leader only
+  post("/accept_join_request/:path_id", { :controller => "households", :action => "accept_request" })
+  post("/decline_join_request/:path_id", { :controller => "households", :action => "decline_request" })
+  post("/remove_roommate/:path_id", { :controller => "households", :action => "remove_roommate" })
+  post("/make_leader/:path_id", { :controller => "households", :action => "make_leader" })
 
   #------------------------------
   # My away dates

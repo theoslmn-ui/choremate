@@ -14,6 +14,7 @@
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  household_id           :integer
+#  requested_household_id :integer
 #
 # Indexes
 #
@@ -33,6 +34,16 @@ class User < ApplicationRecord
   has_many(:assigned_chores, class_name: "Chore", foreign_key: "current_assignee_id", dependent: :nullify)
   has_many(:flagged_chores, class_name: "Chore", foreign_key: "flagged_by_id", dependent: :nullify)
   has_many(:completions, class_name: "Completion", foreign_key: "user_id", dependent: :nullify)
+
+  # A household I've asked to join, waiting for its leader to accept me.
+  belongs_to(:requested_household, class_name: "Household", foreign_key: "requested_household_id", optional: true)
+
+  # Households I lead. If I delete my account, they need a new leader (see below).
+  has_many(:led_households, class_name: "Household", foreign_key: "leader_id")
+
+  # Deleting my account works like leaving my household first: my chores and the
+  # leader role pass to the rest of my roommates.
+  before_destroy(:leave_household_first)
 
   # True if the user has said they're away on this date.
   def away_on?(date)
@@ -70,6 +81,12 @@ class User < ApplicationRecord
   end
 
   private
+
+  def leave_household_first
+    if self.household.present?
+      self.household.remove_member(self)
+    end
+  end
 
   def away_dates_make_sense
     if self.away_from.present? != self.away_until.present?

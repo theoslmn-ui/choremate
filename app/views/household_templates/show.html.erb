@@ -5,6 +5,8 @@
   </ul>
 </nav>
 
+<% i_am_leader = @the_household.leader_id == current_user.id %>
+
 <div class="card">
   <header>
     <h1>
@@ -13,13 +15,60 @@
   </header>
 
   <p>
-    To invite a roommate, have them sign up and enter this code:
+    Leader: 👑 <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
+    <% if i_am_leader %>
+      (you)
+    <% end %>
+  </p>
+
+  <p>
+    To invite a roommate, have them sign up and enter this code.
+    <% if i_am_leader %>
+      You'll then accept them here.
+    <% else %>
+      <%= @the_household.leader&.name || "The leader" %> will then accept them.
+    <% end %>
   </p>
 
   <p class="text-3xl font-mono tracking-widest">
     <strong><%= @the_household.invite_code %></strong>
   </p>
 </div>
+
+<% if i_am_leader && @list_of_join_requests.any? %>
+  <div class="card">
+    <header>
+      <h2>
+        Waiting to join
+      </h2>
+    </header>
+
+    <ul>
+      <% @list_of_join_requests.each do |a_person| %>
+        <li class="flex items-center gap-2">
+          <span>
+            <%= a_person.name %>
+            <span class="text-gray-500">(<%= a_person.email %>)</span>
+          </span>
+
+          <form action="/accept_join_request/<%= a_person.id %>" method="post">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit">Accept</button>
+          </form>
+
+          <form action="/decline_join_request/<%= a_person.id %>" method="post">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit" class="btn-outline">Decline</button>
+          </form>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% elsif !i_am_leader && @list_of_join_requests.any? %>
+  <p class="text-gray-500">
+    <%= @list_of_join_requests.map(&:name).to_sentence %> asked to join and <%= @list_of_join_requests.length == 1 ? "is" : "are" %> waiting for <%= @the_household.leader&.name || "the leader" %>.
+  </p>
+<% end %>
 
 <div class="card">
   <header>
@@ -32,6 +81,7 @@
     <% @list_of_roommates.each do |a_roommate| %>
       <li class="flex items-center gap-2">
         <span>
+          <% if a_roommate.id == @the_household.leader_id %>👑<% end %>
           <%= a_roommate.name %>
           <% if a_roommate.id == current_user.id %>
             (you)
@@ -41,7 +91,15 @@
           <% end %>
         </span>
 
-        <% if a_roommate.id != current_user.id %>
+        <% if i_am_leader && a_roommate.id != current_user.id %>
+          <form action="/make_leader/<%= a_roommate.id %>" method="post" data-turbo-confirm="Make <%= a_roommate.name %> the leader? You won't be able to accept or remove roommates anymore.">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+            <button type="submit" class="nav-link">
+              Make leader
+            </button>
+          </form>
+
           <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
@@ -55,7 +113,7 @@
   </ul>
 </div>
 
-<form action="/leave_household" method="post" data-turbo-confirm="Leave <%= @the_household.name %>?">
+<form action="/leave_household" method="post" data-turbo-confirm="Leave <%= @the_household.name %>?<%= " Leadership will pass to another roommate." if i_am_leader && @list_of_roommates.length > 1 %>">
   <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
   <button type="submit" class="btn-outline">

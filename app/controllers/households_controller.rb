@@ -1,5 +1,5 @@
 class HouseholdsController < ApplicationController
-  # My household: its invite code and roommates.
+  # My household: its leader, invite code, roommates and join requests.
   def show
     @the_household = current_user.household
 
@@ -9,11 +9,12 @@ class HouseholdsController < ApplicationController
     end
 
     @list_of_roommates = @the_household.users.order({ :id => :asc })
+    @list_of_join_requests = @the_household.join_requests.order({ :id => :asc })
 
     render({ :template => "household_templates/show" })
   end
 
-  # Start a new household and join it.
+  # Start a new household. Whoever creates it is its leader.
   def create
     if current_user.household.present?
       redirect_to("/household", { :alert => "You're already in a household. Leave it first." })
@@ -26,15 +27,18 @@ class HouseholdsController < ApplicationController
     if the_household.valid?
       the_household.save
       current_user.household_id = the_household.id
+      current_user.requested_household_id = nil
       current_user.save
-      redirect_to("/household", { :notice => "#{the_household.name} is set up! Share the invite code with your roommates." })
+      the_household.leader_id = current_user.id
+      the_household.save
+      redirect_to("/household", { :notice => "#{the_household.name} is set up, and you're its leader. Share the invite code with your roommates." })
     else
       redirect_to("/", { :alert => the_household.errors.full_messages.to_sentence })
     end
   end
 
-  # Join a household with its invite code.
-  def join
+  # Ask to join a household with its invite code. Its leader has to accept.
+  def request_to_join
     if current_user.household.present?
       redirect_to("/household", { :alert => "You're already in a household. Leave it first." })
       return
@@ -48,18 +52,75 @@ class HouseholdsController < ApplicationController
       return
     end
 
-    current_user.household_id = the_household.id
+    current_user.requested_household_id = the_household.id
     current_user.save
 
-    redirect_to("/", { :notice => "Welcome to #{the_household.name}!" })
+    redirect_to("/", { :notice => "Request sent! #{the_household.leader&.name || "The household's leader"} needs to accept you." })
   end
 
-  # Take a roommate out of my household (for when someone moves out).
-  def remove_roommate
-    the_household = current_user.household
-    the_roommate = User.where({ :id => params.fetch("path_id"), :household_id => current_user.household_id }).at(0)
+  # Take back my request to join.
+  def cancel_request
+    current_user.requested_household_id = nil
+    current_user.save
 
-    if the_household.nil? || the_roommate.nil?
+    redirect_to("/", { :notice => "Request cancelled." })
+  end
+
+  # Leader only: let someone who asked to join into the household.
+  def accept_request
+    the_household = leader_household
+    if the_household.nil?
+      return
+    end
+
+    the_person = the_household.join_requests.where({ :id => params.fetch("path_id") }).at(0)
+
+    if the_person.nil?
+      redirect_to("/household", { :alert => "That request isn't there anymore." })
+      return
+    end
+
+    if the_person.household.present?
+      the_person.requested_household_id = nil
+      the_person.save
+      redirect_to("/household", { :alert => "#{the_person.name} has already joined another household." })
+      return
+    end
+
+    the_person.household_id = the_household.id
+    the_person.requested_household_id = nil
+    the_person.save
+
+    redirect_to("/household", { :notice => "#{the_person.name} joined #{the_household.name}!" })
+  end
+
+  # Leader only: say no to someone who asked to join.
+  def decline_request
+    the_household = leader_household
+    if the_household.nil?
+      return
+    end
+
+    the_person = the_household.join_requests.where({ :id => params.fetch("path_id") }).at(0)
+
+    if the_person.present?
+      the_person.requested_household_id = nil
+      the_person.save
+    end
+
+    redirect_to("/household", { :notice => "Request declined." })
+  end
+
+  # Leader only: take a roommate out of the household (for when someone moves out).
+  def remove_roommate
+    the_household = leader_household
+    if the_household.nil?
+      return
+    end
+
+    the_roommate = the_household.users.where({ :id => params.fetch("path_id") }).at(0)
+
+    if the_roommate.nil?
       redirect_to("/household", { :alert => "That person isn't in your household." })
       return
     end
@@ -74,7 +135,27 @@ class HouseholdsController < ApplicationController
     redirect_to("/household", { :notice => "#{the_roommate.name} was removed. Their chores passed to the rest of you." })
   end
 
-  # Leave my household.
+  # Leader only: hand the leader role to another roommate.
+  def make_leader
+    the_household = leader_household
+    if the_household.nil?
+      return
+    end
+
+    the_roommate = the_household.users.where({ :id => params.fetch("path_id") }).at(0)
+
+    if the_roommate.nil?
+      redirect_to("/household", { :alert => "That person isn't in your household." })
+      return
+    end
+
+    the_household.leader_id = the_roommate.id
+    the_household.save
+
+    redirect_to("/household", { :notice => "#{the_roommate.name} is now the leader of #{the_household.name}." })
+  end
+
+  # Leave my household. If I was the leader, the role passes to the next roommate.
   def leave
     the_household = current_user.household
 
@@ -83,5 +164,19 @@ class HouseholdsController < ApplicationController
     end
 
     redirect_to("/", { :notice => "You left #{the_household&.name || "the household"}." })
+  end
+
+  private
+
+  # My household, if I'm its leader. Otherwise send me back with a message and return nil.
+  def leader_household
+    the_household = current_user.household
+
+    if the_household.nil? || the_household.leader_id != current_user.id
+      redirect_to("/household", { :alert => "Only the household's leader can do that." })
+      return nil
+    end
+
+    return the_household
   end
 end

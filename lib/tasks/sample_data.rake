@@ -56,6 +56,22 @@ task({ sample_data: :environment }) do
   eve = User.find_by(email: "eve@example.com")
   frank = User.find_by(email: "frank@example.com")
 
+  # Whoever set up each household is its leader.
+  maple.leader_id = alice.id
+  maple.save
+  oak.leader_id = eve.id
+  oak.save
+
+  # Gina has entered Maple St's invite code and is waiting for Alice to accept her.
+  gina = User.new
+  gina.name = "Gina"
+  gina.email = "gina@example.com"
+  gina.password = "appdev"
+  gina.requested_household_id = maple.id
+  gina.save
+
+  puts "There are now #{User.count} rows in the users table (Gina is waiting to join)."
+
   # Alice is away this week, so the rotation should skip her.
   alice.away_from = Date.current - 2.days
   alice.away_until = Date.current + 5.days
