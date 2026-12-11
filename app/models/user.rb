@@ -32,4 +32,13 @@ class User < ApplicationRecord
   has_many(:assigned_chores, class_name: "Chore", foreign_key: "current_assignee_id", dependent: :nullify)
   has_many(:flagged_chores, class_name: "Chore", foreign_key: "flagged_by_id", dependent: :nullify)
   has_many(:completions, class_name: "Completion", foreign_key: "user_id", dependent: :nullify)
+
+  # True if the user has said they're away on this date.
+  def away_on?(date)
+    if self.away_from.blank? || self.away_until.blank?
+      return false
+    end
+
+    return date >= self.away_from && date <= self.away_until
+  end
 end

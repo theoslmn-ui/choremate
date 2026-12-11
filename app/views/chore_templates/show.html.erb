@@ -57,6 +57,14 @@
       </dd>
     <% end %>
   </dl>
+
+  <form action="/complete_chore/<%= @the_chore.id %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <button type="submit">
+      ✓ Mark done
+    </button>
+  </form>
 </div>
 
 <% if @list_of_steps.any? %>

@@ -117,6 +117,28 @@ class ChoresController < ApplicationController
     redirect_to("/", { :notice => "Chore deleted." } )
   end
 
+  def complete
+    the_id = params.fetch("path_id")
+    the_chore = my_household_chores.where({ :id => the_id }).at(0)
+
+    if the_chore.nil?
+      redirect_to("/", { :alert => "That chore isn't in your household." })
+      return
+    end
+
+    the_chore.mark_done(current_user)
+
+    if the_chore.current_assignee_id == current_user.id
+      next_up = "you again"
+    elsif the_chore.current_assignee.present?
+      next_up = the_chore.current_assignee.name
+    else
+      next_up = "nobody"
+    end
+
+    redirect_to("/", { :notice => "Nice! #{the_chore.name} is done. Next up: #{next_up}." })
+  end
+
   private
 
   # The chores in the signed-in user's household (none if they have no household yet).

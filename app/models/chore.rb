@@ -69,4 +69,67 @@ class Chore < ApplicationRecord
     times = { 1 => "Once", 2 => "Twice" }.fetch(self.times_per_period, "#{self.times_per_period} times")
     return "#{times} a #{self.period}"
   end
+
+  # Days between one time and the next: "twice a week" is every 4 days (7 / 2, rounded),
+  # "3 times a month" every 10. Never less than 1 day.
+  def days_between
+    days_in_period = { "day" => 1, "week" => 7, "month" => 30 }.fetch(self.period, 7)
+    times = [self.times_per_period.to_i, 1].max
+
+    return [(days_in_period.to_f / times).round, 1].max
+  end
+
+  # The roommate whose turn comes after the current one, in the order they joined,
+  # skipping anyone who's away on the day the chore is next due.
+  def next_assignee(due_on)
+    roommates = self.household.users.order({ :id => :asc }).to_a
+
+    if roommates.empty?
+      return nil
+    end
+
+    current_position = roommates.index(self.current_assignee) || -1
+
+    # Go round the list once, starting with the person after the current one.
+    1.upto(roommates.length) do |offset|
+      candidate = roommates.at((current_position + offset) % roommates.length)
+
+      if !candidate.away_on?(due_on)
+        return candidate
+      end
+    end
+
+    # Everyone is away: just take the next person.
+    return roommates.at((current_position + 1) % roommates.length)
+  end
+
+  # Record that `user` did this chore, then get it ready for next time:
+  # clear the checklist and the flag, set the next due date, and pass the turn on.
+  def mark_done(user)
+    completion = Completion.new
+    completion.chore_id = self.id
+    completion.user_id = user.id
+    completion.completed_at = Time.current
+    completion.save
+
+    self.chore_steps.update_all({ :checked => false })
+
+    self.flagged_at = nil
+    self.flagged_by_id = nil
+
+    if self.scheduled?
+      self.next_due_on = Date.current + self.days_between
+    end
+
+    # The reminder emails start over for the new due date.
+    self.due_soon_reminded_at = nil
+    self.overdue_reminded_at = nil
+
+    next_person = self.next_assignee(self.next_due_on || Date.current)
+    self.current_assignee_id = next_person&.id
+
+    self.save
+
+    return completion
+  end
 end

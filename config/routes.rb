@@ -44,6 +44,9 @@ Rails.application.routes.draw do
 
   # Routes for the Chore resource:
 
+  # Mark a chore done: records who did it and passes the turn on.
+  post("/complete_chore/:path_id", { :controller => "chores", :action => "complete" })
+
   # CREATE
   post("/insert_chore", { :controller => "chores", :action => "create" })
 
