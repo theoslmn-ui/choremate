@@ -1,20 +1,59 @@
-<div class="card">
-  <header>
-    <h1>
-      List of all chores
-    </h1>
-  </header>
+<h1>
+  <%= @the_household.name %>
+</h1>
 
-  <ul>
-    <% @list_of_chores.each do |a_chore| %>
-      <li>
-        <a href="/chores/<%= a_chore.id %>">
-          Chore #<%= a_chore.id %>
-        </a>
-      </li>
-    <% end %>
-  </ul>
-</div>
+<p class="text-gray-500">
+  Roommates: <%= @the_household.users.order(:id).map(&:name).to_sentence %>
+</p>
+
+<% if @sections.empty? %>
+  <div class="card">
+    <p>No chores yet. Add your first one below.</p>
+  </div>
+<% end %>
+
+<% @sections.each do |section| %>
+  <div class="card">
+    <header>
+      <h2>
+        <%= section.fetch(:heading) %>
+      </h2>
+    </header>
+
+    <ul>
+      <% section.fetch(:chores).each do |a_chore| %>
+        <% my_turn = a_chore.current_assignee_id == current_user.id %>
+
+        <li class="<%= "font-bold" if my_turn %>">
+          <a href="/chores/<%= a_chore.id %>">
+            <%= a_chore.name %>
+          </a>
+
+          ·
+
+          <% if my_turn %>
+            your turn
+          <% elsif a_chore.current_assignee.present? %>
+            <%= a_chore.current_assignee.name %>'s turn
+          <% else %>
+            nobody's turn yet
+          <% end %>
+
+          <% if a_chore.flagged? %>
+            <span class="text-gray-500 font-normal">
+              · flagged by <%= a_chore.flagged_by&.name || "someone" %>
+              <%= time_ago_in_words(a_chore.flagged_at) %> ago
+            </span>
+          <% elsif a_chore.scheduled? && a_chore.next_due_on.present? %>
+            <span class="text-gray-500 font-normal">
+              · due <%= a_chore.next_due_on.strftime("%a %b %-d") %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
 
 <div class="card">
   <header>

@@ -1,8 +1,33 @@
 class ChoresController < ApplicationController
   def index
-    matching_chores = Chore.all
+    @the_household = current_user.household
 
-    @list_of_chores = matching_chores.order({ :created_at => :desc })
+    if @the_household.nil?
+      render({ :template => "chore_templates/no_household" })
+      return
+    end
+
+    # Only this household's chores: other households never show up.
+    all_chores = @the_household.chores.includes(:current_assignee).order({ :next_due_on => :asc, :name => :asc })
+
+    # Group them by urgency, most urgent first. A group with no chores is left out.
+    sections = [
+      ["flagged", "🚩 Flagged"],
+      ["overdue", "Overdue"],
+      ["today", "Due today"],
+      ["soon", "Due soon"],
+      ["later", "Coming up"],
+      ["as_needed", "When needed"]
+    ]
+
+    @sections = []
+    sections.each do |status, heading|
+      chores_in_section = all_chores.select { |a_chore| a_chore.status == status }
+
+      if chores_in_section.any?
+        @sections.push({ :status => status, :heading => heading, :chores => chores_in_section })
+      end
+    end
 
     render({ :template => "chore_templates/index" })
   end
