@@ -29,9 +29,6 @@ Rails.application.routes.draw do
   post("/toggle_chore_step/:path_id", { :controller => "chore_steps", :action => "toggle" })
 
   #------------------------------
-  # History: who did what, and when
-
-  get("/history", { :controller => "completions", :action => "index" })
 
   #------------------------------
   # My household

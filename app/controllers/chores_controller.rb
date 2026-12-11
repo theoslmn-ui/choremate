@@ -29,6 +29,23 @@ class ChoresController < ApplicationController
       end
     end
 
+    # History, at the bottom of the page: who did which chore, and when.
+    @list_of_roommates = @the_household.users.order({ :id => :asc })
+
+    household_completions = Completion.joins(:chore).where({ :chores => { :household_id => @the_household.id } })
+
+    # How many chores each roommate did in the last 30 days.
+    @counts_last_30_days = household_completions.where({ :completed_at => 30.days.ago.. }).group(:user_id).count
+
+    # Optionally, only one roommate's history (/?who=3).
+    @selected_roommate = @list_of_roommates.where({ :id => params.fetch("who", "") }).at(0)
+
+    if @selected_roommate.present?
+      household_completions = household_completions.where({ :user_id => @selected_roommate.id })
+    end
+
+    @list_of_completions = household_completions.includes(:chore, :user).order({ :completed_at => :desc }).limit(30)
+
     render({ :template => "chore_templates/index" })
   end
 

@@ -1,13 +1,7 @@
-<nav aria-label="breadcrumb">
-  <ul>
-    <li><a href="/">Home</a></li>
-    <li>History</li>
-  </ul>
-</nav>
 
-<h1>
+<h2 id="history" class="mt-8">
   History
-</h1>
+</h2>
 
 <div class="card">
   <header>
@@ -21,7 +15,7 @@
       <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
 
       <li>
-        <a href="/history?who=<%= a_roommate.id %>"><%= a_roommate.name %></a>:
+        <a href="/?who=<%= a_roommate.id %>#history"><%= a_roommate.name %></a>:
         <%= count %> <%= count == 1 ? "chore" : "chores" %>
       </li>
     <% end %>
@@ -33,7 +27,7 @@
     <h2>
       <% if @selected_roommate.present? %>
         Done by <%= @selected_roommate.name %>
-        <small><a href="/history">(show everyone)</a></small>
+        <small><a href="/#history">(show everyone)</a></small>
       <% else %>
         Everything done
       <% end %>

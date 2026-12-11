@@ -11,6 +11,8 @@ erDiagram
     CHORE ||--o{ CHORE_STEP : "checklist"
     CHORE ||--o{ COMPLETION : "done as"
     USER |o--o{ COMPLETION : "did"
+    USER |o--o{ HOUSEHOLD : "leads (leader)"
+    HOUSEHOLD |o--o{ USER : "join requests"
 
     USER {
         int id PK
@@ -18,6 +20,7 @@ erDiagram
         string email
         string password
         int household_id FK "null = not in a household"
+        int requested_household_id FK "asked to join, waiting for the leader"
         date away_from
         date away_until
     }
@@ -25,6 +28,7 @@ erDiagram
         int id PK
         string name
         string invite_code "share this so roommates can join"
+        int leader_id FK "accepts and removes roommates"
     }
     CHORE {
         int id PK
@@ -76,8 +80,8 @@ erDiagram
 | 13 | Check off steps as I go | `CHORE_STEP.checked`; all reset to false on completion |
 | 14 | Last done and by whom | Latest `COMPLETION` per chore |
 | 15, 16 | Due-soon / overdue reminders | In-app: the home page highlights chores due soon or overdue (from `next_due_on`). Email: a rake task emails the assignee and stamps `due_soon_reminded_at` / `overdue_reminded_at`. Each chore chooses when: `remind_days_before` and `overdue_remind_every_days` |
-| 17 | Invite roommates | `HOUSEHOLD.invite_code` |
-| 18 | Remove / add roommates | Clear or set `USER.household_id` (their completions stay) |
+| 17 | Invite roommates | `HOUSEHOLD.invite_code`; entering it sets `USER.requested_household_id` until the leader accepts |
+| 18 | Remove / add roommates | Leader (`HOUSEHOLD.leader_id`) only: clear or set `USER.household_id` (their completions stay). The creator is leader and can hand it on; if the leader leaves, the earliest-joined roommate takes over |
 | 20 | Private households | Everything hangs off `HOUSEHOLD`; users only see their own household's chores |
 
 ## What this version gives up
