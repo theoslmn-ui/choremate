@@ -30,10 +30,35 @@ body.appdev-styles > header {
   backdrop-filter: blur(6px);
 }
 
-body.appdev-styles > header nav strong a {
+/* Logo + "ChoreMate" wordmark */
+body.appdev-styles > header nav strong a.cm-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-left: 0;
+  color: var(--fd-gray-900);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+body.appdev-styles > header nav strong a.cm-brand:hover {
+  background: transparent;
+}
+
+.cm-brand img {
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(15 118 110 / 0.25);
+  transition: transform 0.2s;
+}
+
+.cm-brand:hover img {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.cm-brand-accent {
   color: var(--fd-primary);
-  font-size: 1.15rem;
-  letter-spacing: -0.01em;
 }
 
 body.appdev-styles > header nav a[aria-current="page"] {
