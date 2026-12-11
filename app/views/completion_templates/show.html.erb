@@ -1,0 +1,95 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/completions">Completions</a></li>
+    <li>Completion #<%= @the_completion.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Completion #<%= @the_completion.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Chore
+    </dt>
+    <dd>
+      <%= @the_completion.chore_id %>
+    </dd>
+
+    <dt>
+      User
+    </dt>
+    <dd>
+      <%= @the_completion.user_id %>
+    </dd>
+
+    <dt>
+      Completed at
+    </dt>
+    <dd>
+      <%= @the_completion.completed_at %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_completion.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_completion.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_completion/<%= @the_completion.id %>" class="btn btn-outline">
+      Delete completion
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit completion
+    </h2>
+  </header>
+
+  <form action="/modify_completion/<%= @the_completion.id %>" method="post">
+    <div>
+      <label for="chore_id_field">
+        Chore
+      </label>
+
+      <input type="number" id="chore_id_field" name="chore_id_param" value="<%= @the_completion.chore_id %>">
+    </div>
+
+    <div>
+      <label for="user_id_field">
+        User
+      </label>
+
+      <input type="number" id="user_id_field" name="user_id_param" value="<%= @the_completion.user_id %>">
+    </div>
+
+    <div>
+      <label for="completed_at_field">
+        Completed at
+      </label>
+
+      <input type="datetime-local" id="completed_at_field" name="completed_at_param" value="<%= @the_completion.completed_at %>">
+    </div>
+
+    <button type="submit">
+      Update completion
+    </button>
+  </form>
+</div>

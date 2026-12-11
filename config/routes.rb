@@ -1,4 +1,23 @@
 Rails.application.routes.draw do
+  # Routes for the Completion resource:
+
+  # CREATE
+  post("/insert_completion", { :controller => "completions", :action => "create" })
+
+  # READ
+  get("/completions", { :controller => "completions", :action => "index" })
+
+  get("/completions/:path_id", { :controller => "completions", :action => "show" })
+
+  # UPDATE
+
+  post("/modify_completion/:path_id", { :controller => "completions", :action => "update" })
+
+  # DELETE
+  get("/delete_completion/:path_id", { :controller => "completions", :action => "destroy" })
+
+  #------------------------------
+
   # Routes for the Chore step resource:
 
   # CREATE

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_192841) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_192846) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_192841) do
     t.integer "flagged_by_id"
     t.datetime "due_soon_reminded_at"
     t.datetime "overdue_reminded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "completions", force: :cascade do |t|
+    t.integer "chore_id"
+    t.integer "user_id"
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

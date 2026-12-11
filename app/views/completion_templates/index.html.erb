@@ -1,0 +1,55 @@
+<div class="card">
+  <header>
+    <h1>
+      List of all completions
+    </h1>
+  </header>
+
+  <ul>
+    <% @list_of_completions.each do |a_completion| %>
+      <li>
+        <a href="/completions/<%= a_completion.id %>">
+          Completion #<%= a_completion.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Add a new completion
+    </h2>
+  </header>
+
+  <form action="/insert_completion" method="post">
+    <div>
+      <label for="chore_id_field">
+        Chore
+      </label>
+
+      <input type="number" id="chore_id_field" name="chore_id_param">
+    </div>
+
+    <div>
+      <label for="user_id_field">
+        User
+      </label>
+
+      <input type="number" id="user_id_field" name="user_id_param">
+    </div>
+
+    <div>
+      <label for="completed_at_field">
+        Completed at
+      </label>
+
+      <input type="datetime-local" id="completed_at_field" name="completed_at_param">
+    </div>
+
+    <button type="submit">
+      Create completion
+    </button>
+  </form>
+</div>
