@@ -1,0 +1,110 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/chore_steps">Chore steps</a></li>
+    <li>Chore step #<%= @the_chore_step.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Chore step #<%= @the_chore_step.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Chore
+    </dt>
+    <dd>
+      <%= @the_chore_step.chore_id %>
+    </dd>
+
+    <dt>
+      Position
+    </dt>
+    <dd>
+      <%= @the_chore_step.position %>
+    </dd>
+
+    <dt>
+      Title
+    </dt>
+    <dd>
+      <%= @the_chore_step.title %>
+    </dd>
+
+    <dt>
+      Checked
+    </dt>
+    <dd>
+      <%= @the_chore_step.checked %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_chore_step.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_chore_step.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_chore_step/<%= @the_chore_step.id %>" class="btn btn-outline">
+      Delete chore step
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit chore step
+    </h2>
+  </header>
+
+  <form action="/modify_chore_step/<%= @the_chore_step.id %>" method="post">
+    <div>
+      <label for="chore_id_field">
+        Chore
+      </label>
+
+      <input type="number" id="chore_id_field" name="chore_id_param" value="<%= @the_chore_step.chore_id %>">
+    </div>
+
+    <div>
+      <label for="position_field">
+        Position
+      </label>
+
+      <input type="number" id="position_field" name="position_param" value="<%= @the_chore_step.position %>">
+    </div>
+
+    <div>
+      <label for="title_field">
+        Title
+      </label>
+
+      <input type="text" id="title_field" name="title_param" value="<%= @the_chore_step.title %>">
+    </div>
+
+    <div>
+      <input type="checkbox" id="checked_field" name="checked_param" value="1" <%= "checked" if @the_chore_step.checked %>>
+
+      <label for="checked_field">
+        Checked
+      </label>
+    </div>
+
+    <button type="submit">
+      Update chore step
+    </button>
+  </form>
+</div>

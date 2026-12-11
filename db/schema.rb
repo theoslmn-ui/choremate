@@ -10,9 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_192836) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_192841) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "chore_steps", force: :cascade do |t|
+    t.integer "chore_id"
+    t.integer "position"
+    t.string "title"
+    t.boolean "checked"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
 
   create_table "chores", force: :cascade do |t|
     t.integer "household_id"

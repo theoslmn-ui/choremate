@@ -1,4 +1,23 @@
 Rails.application.routes.draw do
+  # Routes for the Chore step resource:
+
+  # CREATE
+  post("/insert_chore_step", { :controller => "chore_steps", :action => "create" })
+
+  # READ
+  get("/chore_steps", { :controller => "chore_steps", :action => "index" })
+
+  get("/chore_steps/:path_id", { :controller => "chore_steps", :action => "show" })
+
+  # UPDATE
+
+  post("/modify_chore_step/:path_id", { :controller => "chore_steps", :action => "update" })
+
+  # DELETE
+  get("/delete_chore_step/:path_id", { :controller => "chore_steps", :action => "destroy" })
+
+  #------------------------------
+
   # Routes for the Chore resource:
 
   # CREATE
