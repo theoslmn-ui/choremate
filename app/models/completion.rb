@@ -10,4 +10,8 @@
 #  user_id      :integer
 #
 class Completion < ApplicationRecord
+  validates(:completed_at, presence: true)
+
+  belongs_to(:chore, class_name: "Chore", foreign_key: "chore_id")
+  belongs_to(:user, class_name: "User", foreign_key: "user_id", optional: true)
 end

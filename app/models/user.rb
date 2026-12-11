@@ -25,4 +25,11 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
+
+  validates(:name, presence: true)
+
+  belongs_to(:household, class_name: "Household", foreign_key: "household_id", optional: true)
+  has_many(:assigned_chores, class_name: "Chore", foreign_key: "current_assignee_id", dependent: :nullify)
+  has_many(:flagged_chores, class_name: "Chore", foreign_key: "flagged_by_id", dependent: :nullify)
+  has_many(:completions, class_name: "Completion", foreign_key: "user_id", dependent: :nullify)
 end

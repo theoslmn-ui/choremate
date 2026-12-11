@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get("/", { :controller => "chores", :action => "index" })
+
   # Routes for the Completion resource:
 
   # CREATE

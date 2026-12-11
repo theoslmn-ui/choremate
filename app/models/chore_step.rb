@@ -11,4 +11,7 @@
 #  chore_id   :integer
 #
 class ChoreStep < ApplicationRecord
+  validates(:title, presence: true)
+
+  belongs_to(:chore, class_name: "Chore", foreign_key: "chore_id")
 end
