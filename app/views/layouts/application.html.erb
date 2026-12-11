@@ -45,6 +45,11 @@
           <ul>
             <% if current_user.present? %>
               <li>
+                <a href="/away">
+                  Away
+                </a>
+              </li>
+              <li>
                 <a href="/users/edit">
                   <%= current_user.name %>
                 </a>

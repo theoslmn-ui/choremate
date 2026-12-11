@@ -1,3 +1,13 @@
+<% if current_user.away_from.present? && current_user.away_until >= Date.current %>
+  <div class="card">
+    <p>
+      🧳 You're away from <%= current_user.away_from.strftime("%b %-d") %>
+      to <%= current_user.away_until.strftime("%b %-d") %>. The rotation skips you until then.
+      <a href="/away">Change</a>
+    </p>
+  </div>
+<% end %>
+
 <h1>
   <%= @the_household.name %>
 </h1>

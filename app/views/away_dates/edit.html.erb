@@ -1,0 +1,59 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li>Away dates</li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Going away?
+    </h1>
+  </header>
+
+  <p>
+    While you're away, the rotation skips you. Any of your chores that come due while
+    you're gone pass to the next roommate.
+  </p>
+
+  <% if current_user.errors.any? %>
+    <div class="text-red-600">
+      <%= current_user.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <form action="/update_away_dates" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <div>
+      <label for="away_from_field">
+        I leave on
+      </label>
+
+      <input type="date" id="away_from_field" name="away_from_param" value="<%= current_user.away_from&.iso8601 %>" required>
+    </div>
+
+    <div>
+      <label for="away_until_field">
+        I'm back on
+      </label>
+
+      <input type="date" id="away_until_field" name="away_until_param" value="<%= current_user.away_until&.iso8601 %>" required>
+    </div>
+
+    <button type="submit">
+      Save away dates
+    </button>
+  </form>
+</div>
+
+<% if current_user.away_from.present? %>
+  <form action="/clear_away_dates" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <button type="submit" class="btn-outline">
+      I'm not going away after all / I'm back
+    </button>
+  </form>
+<% end %>

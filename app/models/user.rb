@@ -27,6 +27,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   validates(:name, presence: true)
+  validate(:away_dates_make_sense)
 
   belongs_to(:household, class_name: "Household", foreign_key: "household_id", optional: true)
   has_many(:assigned_chores, class_name: "Chore", foreign_key: "current_assignee_id", dependent: :nullify)
@@ -40,5 +41,41 @@ class User < ApplicationRecord
     end
 
     return date >= self.away_from && date <= self.away_until
+  end
+
+  def away_now?
+    return self.away_on?(Date.current)
+  end
+
+  # Pass on any of my chores that would come due while I'm away, to the next roommate
+  # who's around. Returns the chores that were handed off.
+  def hand_off_chores_while_away
+    handed_off = []
+
+    self.assigned_chores.each do |a_chore|
+      due_on = a_chore.next_due_on || Date.current
+
+      if self.away_on?(due_on)
+        next_person = a_chore.next_assignee(due_on)
+
+        if next_person.present? && next_person.id != self.id
+          a_chore.current_assignee_id = next_person.id
+          a_chore.save
+          handed_off.push(a_chore)
+        end
+      end
+    end
+
+    return handed_off
+  end
+
+  private
+
+  def away_dates_make_sense
+    if self.away_from.present? != self.away_until.present?
+      errors.add(:base, "Pick both the day you leave and the day you're back")
+    elsif self.away_from.present? && self.away_until < self.away_from
+      errors.add(:away_until, "can't be before the day you leave")
+    end
   end
 end

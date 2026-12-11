@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
   get("/", { :controller => "chores", :action => "index" })
 
+  # My away dates
+  get("/away", { :controller => "away_dates", :action => "edit" })
+  post("/update_away_dates", { :controller => "away_dates", :action => "update" })
+  post("/clear_away_dates", { :controller => "away_dates", :action => "destroy" })
+
   # Routes for the Completion resource:
 
   # CREATE
