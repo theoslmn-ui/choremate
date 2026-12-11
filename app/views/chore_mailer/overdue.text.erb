@@ -1,0 +1,6 @@
+Hi <%= @person.name %>,
+
+"<%= @chore.name %>" was due <%= @chore.next_due_on.strftime("%A, %B %-d") %>, <%= @days_late %> <%= @days_late == 1 ? "day" : "days" %> ago, and it's still your turn.
+
+Open it in ChoreMate and mark it done when you're finished:
+<%= url_for({ :controller => "chores", :action => "show", :path_id => @chore.id }) %>

@@ -115,6 +115,37 @@ class Chore < ApplicationRecord
     return next_date
   end
 
+  # Reminder emails. The send_reminders rake task asks these each time it runs.
+
+  # Time for the "coming up" email? That's from `remind_days_before` days before the due
+  # date until the due date itself, once per due date.
+  def due_soon_reminder_needed?
+    if !self.scheduled? || self.next_due_on.blank? || self.remind_days_before.nil?
+      return false
+    end
+
+    if self.current_assignee.nil? || self.due_soon_reminded_at.present?
+      return false
+    end
+
+    first_reminder_day = self.next_due_on - self.remind_days_before
+
+    return Date.current >= first_reminder_day && Date.current <= self.next_due_on
+  end
+
+  # Time for an "overdue" email? Every `overdue_remind_every_days` days while it's overdue.
+  def overdue_reminder_needed?
+    if self.status != "overdue" || self.overdue_remind_every_days.nil? || self.current_assignee.nil?
+      return false
+    end
+
+    if self.overdue_reminded_at.nil?
+      return true
+    end
+
+    return self.overdue_reminded_at.to_date <= Date.current - self.overdue_remind_every_days
+  end
+
   # The roommate whose turn comes after the current one, in the order they joined,
   # skipping anyone who's away on the day the chore is next due.
   def next_assignee(due_on)

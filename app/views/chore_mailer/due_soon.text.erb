@@ -1,0 +1,9 @@
+Hi <%= @person.name %>,
+
+A heads-up: "<%= @chore.name %>" is your turn, and it's due <%= @when_due %>.
+<% @chore.chore_steps.order({ :position => :asc }).each do |a_step| %>
+- <%= a_step.title %>
+<% end %>
+
+Open it in ChoreMate: <%= url_for({ :controller => "chores", :action => "show", :path_id => @chore.id }) %>
+Going to be away? Set your away dates and it'll pass to someone else: <%= url_for({ :controller => "away_dates", :action => "edit" }) %>

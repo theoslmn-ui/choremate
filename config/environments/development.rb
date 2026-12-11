@@ -44,6 +44,11 @@ Rails.application.configure do
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
+  # In development, don't really send emails: save each one as a file in tmp/mails
+  # (one file per recipient) so you can open it and check it. See them nicely at /rails/mailers.
+  config.action_mailer.delivery_method = :file
+  config.action_mailer.file_settings = { location: Rails.root.join("tmp/mails") }
+
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 

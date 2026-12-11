@@ -1,0 +1,9 @@
+Hi <%= @person.name %>,
+
+<%= @chore.flagged_by&.name || "A roommate" %> flagged "<%= @chore.name %>". It's your turn, and it needs doing now.
+<% if @chore.description.present? %>
+<%= @chore.description %>
+<% end %>
+
+Open it in ChoreMate and mark it done when you're finished:
+<%= url_for({ :controller => "chores", :action => "show", :path_id => @chore.id }) %>

@@ -178,6 +178,11 @@ class ChoresController < ApplicationController
       the_chore.flagged_at = Time.current
       the_chore.flagged_by_id = current_user.id
       the_chore.save
+
+      # Email whoever's turn it is, unless they flagged it themselves.
+      if the_chore.current_assignee.present? && the_chore.current_assignee_id != current_user.id
+        ChoreMailer.flagged(the_chore).deliver_later
+      end
       redirect_to("/chores/#{the_chore.id}", { :notice => "Flagged! #{the_chore.current_assignee&.name || "Your household"} will see it at the top of their list." })
     end
   end

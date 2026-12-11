@@ -1,0 +1,18 @@
+<p>Hi <%= @person.name %>,</p>
+
+<p>
+  A heads-up: <strong><%= @chore.name %></strong> is your turn, and it's due <%= @when_due %>.
+</p>
+
+<% if @chore.chore_steps.any? %>
+  <ul>
+    <% @chore.chore_steps.order({ :position => :asc }).each do |a_step| %>
+      <li><%= a_step.title %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p>
+  <a href="<%= url_for({ :controller => "chores", :action => "show", :path_id => @chore.id }) %>">Open it in ChoreMate</a>.
+  Going to be away? <a href="<%= url_for({ :controller => "away_dates", :action => "edit" }) %>">Set your away dates</a> and it'll pass to someone else.
+</p>
