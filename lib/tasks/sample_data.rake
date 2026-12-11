@@ -1,3 +1,188 @@
 desc "Fill the database tables with some sample data"
 task({ sample_data: :environment }) do
+  srand(42)
+
+  puts "Sample data task running"
+
+  # Start from a clean slate: tables that point at other tables go first.
+  Completion.destroy_all
+  ChoreStep.destroy_all
+  Chore.destroy_all
+  User.destroy_all
+  Household.destroy_all
+
+  # Households
+  # Two households, so you can check that one can't see the other's chores.
+
+  maple = Household.new
+  maple.name = "Maple St Apartment"
+  maple.invite_code = "MAPLE1"
+  maple.save
+
+  oak = Household.new
+  oak.name = "Oak Ave House"
+  oak.invite_code = "OAK234"
+  oak.save
+
+  puts "There are now #{Household.count} rows in the households table."
+
+  # Users
+  # Everyone's password is "appdev", so you can sign in as any of them.
+
+  roommates = [
+    { name: "Alice", household: maple },
+    { name: "Bob", household: maple },
+    { name: "Carol", household: maple },
+    { name: "Dave", household: maple },
+    { name: "Eve", household: oak },
+    { name: "Frank", household: oak }
+  ]
+
+  roommates.each do |roommate|
+    user = User.new
+    user.name = roommate.fetch(:name)
+    user.email = "#{roommate.fetch(:name).downcase}@example.com"
+    user.password = "appdev"
+    user.household_id = roommate.fetch(:household).id
+    user.save
+  end
+
+  puts "There are now #{User.count} rows in the users table."
+
+  alice = User.find_by(email: "alice@example.com")
+  bob = User.find_by(email: "bob@example.com")
+  carol = User.find_by(email: "carol@example.com")
+  dave = User.find_by(email: "dave@example.com")
+  eve = User.find_by(email: "eve@example.com")
+  frank = User.find_by(email: "frank@example.com")
+
+  # Alice is away this week, so the rotation should skip her.
+  alice.away_from = Date.current - 2.days
+  alice.away_until = Date.current + 5.days
+  alice.save
+
+  # Chores
+  # Written by hand so every case shows up on the home page:
+  # overdue, due today, due soon, later, flagged, and as-needed but not flagged.
+
+  chores = [
+    {
+      household: maple, name: "Clean the bathroom", schedule_type: "scheduled",
+      times_per_period: 1, period: "week", next_due_on: Date.current - 1.day, assignee: dave,
+      description: "Toilet, sink, mirror and floor. Products are under the sink.",
+      steps: ["Scrub the toilet", "Wipe the sink and mirror", "Empty the bin", "Mop the floor"]
+    },
+    {
+      household: maple, name: "Wash the dishes", schedule_type: "scheduled",
+      times_per_period: 1, period: "day", next_due_on: Date.current, assignee: carol,
+      description: "Everything in the sink, then wipe the counters.",
+      steps: ["Wash and dry", "Put everything away", "Wipe the counters"]
+    },
+    {
+      household: maple, name: "Vacuum the living room", schedule_type: "scheduled",
+      times_per_period: 2, period: "week", next_due_on: Date.current + 1.day, assignee: bob,
+      description: "Move the coffee table and get under the couch.",
+      steps: ["Move the coffee table", "Vacuum", "Empty the vacuum"]
+    },
+    {
+      household: maple, name: "Water the plants", schedule_type: "scheduled",
+      times_per_period: 1, period: "week", next_due_on: Date.current + 4.days, assignee: bob,
+      description: "The fern by the window needs the most water.",
+      steps: []
+    },
+    {
+      household: maple, name: "Take out the trash", schedule_type: "as_needed",
+      assignee: carol, flagged_by: bob, flagged_at: 3.hours.ago,
+      description: "Bins go out to the alley. Put a new bag in.",
+      steps: ["Tie up the bag", "Take it to the alley bin", "Put in a new bag"]
+    },
+    {
+      household: maple, name: "Restock toilet paper", schedule_type: "as_needed",
+      assignee: dave,
+      description: "The spare rolls are in the hall closet.",
+      steps: []
+    },
+    {
+      household: oak, name: "Mow the lawn", schedule_type: "scheduled",
+      times_per_period: 1, period: "week", next_due_on: Date.current + 3.days, assignee: eve,
+      description: "Front and back yard.",
+      steps: ["Front yard", "Back yard", "Sweep the path"]
+    },
+    {
+      household: oak, name: "Clean out the fridge", schedule_type: "scheduled",
+      times_per_period: 1, period: "month", next_due_on: Date.current + 12.days, assignee: frank,
+      description: "Throw out anything expired and wipe the shelves.",
+      steps: []
+    }
+  ]
+
+  chores.each do |details|
+    chore = Chore.new
+    chore.household_id = details.fetch(:household).id
+    chore.name = details.fetch(:name)
+    chore.description = details.fetch(:description)
+    chore.schedule_type = details.fetch(:schedule_type)
+    chore.times_per_period = details[:times_per_period]
+    chore.period = details[:period]
+    chore.next_due_on = details[:next_due_on]
+    chore.current_assignee_id = details.fetch(:assignee).id
+    if details[:flagged_by].present?
+      chore.flagged_by_id = details.fetch(:flagged_by).id
+      chore.flagged_at = details.fetch(:flagged_at)
+    end
+    chore.save
+
+    details.fetch(:steps).each_with_index do |title, index|
+      step = ChoreStep.new
+      step.chore_id = chore.id
+      step.position = index + 1
+      step.title = title
+      step.checked = false
+      step.save
+    end
+  end
+
+  puts "There are now #{Chore.count} rows in the chores table."
+  puts "There are now #{ChoreStep.count} rows in the chore_steps table."
+
+  # Dave has started the bathroom: the first two steps are ticked.
+  bathroom = Chore.find_by(name: "Clean the bathroom")
+  bathroom.chore_steps.order(:position).limit(2).each do |step|
+    step.checked = true
+    step.save
+  end
+
+  # Completions
+  # A few weeks of history for each scheduled chore, taking turns in order.
+
+  Chore.where(schedule_type: "scheduled").order(:id).each do |chore|
+    members = chore.household.users.order(:id).to_a
+    gap = case chore.period
+          when "day" then 1.day
+          when "week" then (7 / chore.times_per_period).days
+          else 30.days
+          end
+
+    6.times do |i|
+      completion = Completion.new
+      completion.chore_id = chore.id
+      completion.user_id = members[i % members.length].id
+      completion.completed_at = (gap * (i + 1)).ago.change(hour: rand(9..21), min: rand(0..59))
+      completion.save
+    end
+  end
+
+  # Trash has been taken out a few times too.
+  trash = Chore.find_by(name: "Take out the trash")
+  [alice, bob, dave, carol].each_with_index do |user, i|
+    completion = Completion.new
+    completion.chore_id = trash.id
+    completion.user_id = user.id
+    completion.completed_at = (i * 4 + 2).days.ago
+    completion.save
+  end
+
+  puts "There are now #{Completion.count} rows in the completions table."
+
+  puts "Done! Sign in as alice@example.com (or bob, carol, dave, eve, frank) with password appdev."
 end
