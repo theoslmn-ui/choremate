@@ -1,5 +1,5 @@
-# Devise's sign-up and Settings pages, with one change: people who signed up with Google
-# have no password, so don't ask them for it when they save changes.
+# Devise's sign-up page, and "Signing in" in Settings (/users/edit). People who signed up with
+# Google have no password, so don't ask them for it when they save changes.
 class AccountsController < Devise::RegistrationsController
   protected
 
@@ -8,7 +8,8 @@ class AccountsController < Devise::RegistrationsController
       return super
     end
 
-    the_params = the_params.except(:current_password)
+    # Their email came from Google. Changing it takes a password, so they need to add one first.
+    the_params = the_params.except(:current_password, :email)
 
     # Left blank means "still no password".
     if the_params[:password].blank? && the_params[:password_confirmation].blank?
@@ -16,5 +17,9 @@ class AccountsController < Devise::RegistrationsController
     end
 
     return the_user.update(the_params)
+  end
+
+  def after_update_path_for(_the_user)
+    return "/users/edit"
   end
 end

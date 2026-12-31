@@ -39,7 +39,7 @@ class ChoresController < ApplicationController
     @done_this_week_count = Completion.joins(:chore).where({ :chores => { :household_id => @the_household.id }, :completed_at => 7.days.ago.. }).count
 
     # How many chores are due on each day, for the week strip.
-    @due_counts = all_chores.select(&:scheduled?).map(&:next_due_on).tally
+    @due_counts = @the_household.chores_by_day(Date.current.end_of_week(:sunday)).transform_values(&:length)
 
     render({ :template => "chore_templates/index" })
   end

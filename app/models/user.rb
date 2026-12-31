@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  avatar                 :string
 #  away_from              :date
 #  away_until             :date
 #  email                  :string           default(""), not null
@@ -25,6 +26,13 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
+  # The avatars people can pick, with what each one shows.
+  AVATARS = {
+    "🦊" => "Fox", "🐻" => "Bear", "🐼" => "Panda", "🐨" => "Koala", "🐯" => "Tiger",
+    "🦁" => "Lion", "🐸" => "Frog", "🐙" => "Octopus", "🦉" => "Owl", "🐧" => "Penguin",
+    "🐢" => "Turtle", "🦄" => "Unicorn", "🐝" => "Bee", "🦋" => "Butterfly", "🐳" => "Whale"
+  }.freeze
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
@@ -32,12 +40,14 @@ class User < ApplicationRecord
          :omniauthable, omniauth_providers: [:google_oauth2]
 
   validates(:name, presence: true)
+  validates(:avatar, inclusion: { in: AVATARS.keys }, allow_nil: true)
   validate(:away_dates_make_sense)
 
   belongs_to(:household, class_name: "Household", foreign_key: "household_id", optional: true)
   has_many(:assigned_chores, class_name: "Chore", foreign_key: "current_assignee_id", dependent: :nullify)
   has_many(:flagged_chores, class_name: "Chore", foreign_key: "flagged_by_id", dependent: :nullify)
   has_many(:completions, class_name: "Completion", foreign_key: "user_id", dependent: :nullify)
+  has_many(:past_turns, class_name: "Completion", foreign_key: "turn_user_id", dependent: :nullify)
 
   # The phones I've turned notifications on for.
   has_many(:push_subscriptions, class_name: "PushSubscription", foreign_key: "user_id", dependent: :destroy)

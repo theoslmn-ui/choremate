@@ -11,7 +11,7 @@ describe "The privacy page", type: :request do
   end
 
   it "leaves the rest of the app behind sign-in" do
-    ["/", "/household", "/away", "/users/edit"].each do |page|
+    ["/", "/household", "/away", "/users/edit", "/settings", "/settings/profile"].each do |page|
       get page
       expect(response).to redirect_to("/users/sign_in")
     end

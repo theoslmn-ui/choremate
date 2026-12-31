@@ -1,0 +1,7 @@
+<%# One line of the Settings menu. Locals: path, icon, tint (a cm-tint-* color), label, and value (or nil). %>
+<a href="<%= path %>" class="cm-row">
+  <span class="cm-tile-icon cm-tint-<%= tint %>"><%= render "shared/icon", name: icon %></span>
+  <span class="cm-chore-body"><%= label %></span>
+  <span class="cm-row-value"><%= value %></span>
+  <%= render "shared/icon", name: "chevron" %>
+</a>

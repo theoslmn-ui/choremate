@@ -1,103 +1,62 @@
+<%# "Signing in" in Settings. What it asks for depends on how this person signs in:
+    with a password, with Google, or either. %>
+<div class="cm-narrow">
+<%= render "shared/back_to_settings" %>
+
 <div class="cm-page-title">
   <div>
-    <h1>Settings</h1>
-    <p><%= current_user.household&.name || "No household yet" %></p>
+    <h1>Signing in</h1>
+    <p>You sign in with <%= sign_in_methods(current_user) %></p>
   </div>
 </div>
 
-<div class="cm-group">
-  <div class="cm-row">
-    <%= avatar(current_user, "lg") %>
-    <span class="cm-chore-body">
-      <strong><%= current_user.name %></strong>
-      <span class="cm-chore-meta"><%= current_user.email %></span>
-    </span>
+<% if resource.google_uid.present? || User.google_sign_in_available? %>
+  <div class="card">
+    <h2>Google</h2>
+
+    <% if !resource.google_uid.present? %>
+      <p>Connect your Google account to sign in without a password.</p>
+      <%= render "devise/shared/google_button", label: "Connect Google" %>
+    <% elsif resource.password_set %>
+      <p>✅ Connected. You can sign in with Google.</p>
+    <% else %>
+      <p>✅ You sign in with Google, so there's no ChoreMate password to remember. Reminders go to <strong><%= current_user.email %></strong>.</p>
+    <% end %>
   </div>
-
-  <a href="/away" class="cm-row">
-    <span class="cm-tile-icon">🧳</span>
-    <span class="cm-chore-body">Away dates</span>
-    <span class="text-gray-500">
-      <% if current_user.away_from.present? && current_user.away_until >= Date.current %>
-        <%= current_user.away_from.strftime("%b %-d") %> – <%= current_user.away_until.strftime("%b %-d") %>
-      <% else %>
-        None
-      <% end %>
-    </span>
-    <%= render "shared/icon", name: "chevron" %>
-  </a>
-
-  <form action="/users/sign_out" method="post">
-    <input type="hidden" name="_method" value="delete">
-    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-
-    <button type="submit" class="cm-row cm-row-danger">
-      <span class="cm-tile-icon">👋</span>
-      Sign out
-    </button>
-  </form>
-</div>
-
-<% if PushSubscription.available? %>
-  <%= render "push_subscriptions/card" %>
 <% end %>
 
 <div class="card">
-<h2>Edit profile</h2>
+<h2><%= resource.password_set ? "Email and password" : "Add a password" %></h2>
+
+<% if !resource.password_set %>
+  <p>Optional. With one, you can also sign in with your email, and change that email here.</p>
+<% end %>
 
 <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>
 
-  <div class="form-inputs">
-    <%= f.input :name, required: true %>
-    <%= f.input :email, required: true %>
+  <% if resource.password_set %>
+    <%= f.input :email, required: true, input_html: { autocomplete: "email" } %>
+  <% end %>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
+  <%= f.input :password,
+              label: "New password",
+              hint: (resource.password_set ? "Leave it blank to keep the one you have" : "10 characters or more"),
+              required: !resource.password_set,
+              input_html: { autocomplete: "new-password" } %>
+  <%= f.input :password_confirmation,
+              label: "New password again",
+              required: !resource.password_set,
+              input_html: { autocomplete: "new-password" } %>
 
-    <%= f.input :password,
-                hint: (resource.password_set ? "leave it blank if you don't want to change it" : "optional: pick one if you also want to sign in without Google"),
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <% if resource.password_set %>
-      <%= f.input :current_password,
-                  hint: "we need your current password to confirm your changes",
-                  required: true,
-                  input_html: { autocomplete: "current-password" } %>
-    <% end %>
-  </div>
+  <% if resource.password_set %>
+    <%= f.input :current_password,
+                hint: "To check that it's you",
+                required: true,
+                input_html: { autocomplete: "current-password" } %>
+  <% end %>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
+  <%= f.button :submit, (resource.password_set ? "Save" : "Add password") %>
 <% end %>
 </div>
-
-<% if User.google_sign_in_available? %>
-  <div class="card">
-  <h2>Google</h2>
-
-  <% if resource.google_uid.present? %>
-    <p>✅ Connected. You can sign in with Google.</p>
-  <% else %>
-    <p>Connect your Google account to sign in without a password.</p>
-    <%= render "devise/shared/google_button", label: "Connect Google" %>
-  <% end %>
-  </div>
-<% end %>
-
-<div class="card">
-<h2>Delete my account</h2>
-
-<p>
-  This permanently deletes your account. You'll leave your household: your chores pass to
-  your roommates<%= ", and so does the leader role" if resource.household&.leader_id == resource.id %>.
-  Chores you've done stay in the household's history.
-</p>
-
-<div><%= button_to "Delete my account", registration_path(resource_name), data: { confirm: "Delete your account for good? This can't be undone.", turbo_confirm: "Delete your account for good? This can't be undone." }, method: :delete, class: "btn-outline text-red-600" %></div>
 </div>

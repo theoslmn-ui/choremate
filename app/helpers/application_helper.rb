@@ -1,5 +1,5 @@
 module ApplicationHelper
-  # A colored circle with the person's first letter, e.g. avatar(user) or avatar(user, "lg").
+  # A colored circle with the avatar someone picked, or their first letter, e.g. avatar(user) or avatar(user, "lg").
   # Each roommate keeps the same color everywhere, picked from their id.
   def avatar(user, size = "")
     if user.nil?
@@ -12,6 +12,10 @@ module ApplicationHelper
       classes.push("cm-avatar-#{size}")
     end
 
+    if user.avatar.present?
+      classes.push("cm-avatar-emoji")
+    end
+
     if user.away_now?
       classes.push("cm-avatar-away")
     end
@@ -21,7 +25,18 @@ module ApplicationHelper
       title = "#{user.name} (away)"
     end
 
-    return content_tag(:span, user.name.first.upcase, { :class => classes.join(" "), :title => title })
+    return content_tag(:span, user.avatar.presence || user.name.first.upcase, { :class => classes.join(" "), :title => title })
+  end
+
+  # How someone signs in, to follow "You sign in with": "Google", "a password", or both.
+  def sign_in_methods(user)
+    if user.google_uid.present? && user.password_set
+      return "Google or a password"
+    elsif user.google_uid.present?
+      return "Google"
+    else
+      return "a password"
+    end
   end
 
   # A little picture for a chore, guessed from the words in its name. The first match wins.
@@ -44,6 +59,17 @@ module ApplicationHelper
     _words, picture = pictures.find { |words, _picture| chore.name.downcase.match?(words) }
 
     return picture || "✨"
+  end
+
+  # "Today", "Tomorrow", or the day of the week.
+  def day_name(date)
+    if date == Date.current
+      return "Today"
+    elsif date == Date.current + 1
+      return "Tomorrow"
+    else
+      return date.strftime("%A")
+    end
   end
 
   # When a chore is due, e.g. "Due tomorrow", or how often if it has no date.

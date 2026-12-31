@@ -1,21 +1,32 @@
-<%# One chore on the Schedule page: the whole row opens it. Local: chore. %>
-<a href="/chores/<%= chore.id %>" class="cm-chore">
+<%# One chore on the Schedule page: the whole row opens it.
+    Locals: chore, and day (the date it's listed under, or nil in the List view). %>
+<% a_later_repeat = day.present? && day != chore.due_dates(day).first %>
+
+<a href="/chores/<%= chore.id %>" class="cm-chore <%= "cm-chore-repeat" if a_later_repeat %>">
   <span class="cm-tile-icon"><%= chore_emoji(chore) %></span>
 
   <span class="cm-chore-body">
     <span class="cm-chore-name"><%= chore.name %></span>
     <span class="cm-chore-meta">
-      <% if chore.current_assignee_id == current_user.id %>
-        You
+      <% if a_later_repeat %>
+        <span><%= chore.frequency_in_words %></span>
       <% else %>
-        <%= chore.current_assignee&.name || "Nobody yet" %>
-      <% end %>
-      <% if chore.scheduled? && chore.next_due_on.present? && !chore.next_due_on.between?(Date.current, Date.current + 6) %>
-        · <%= due_in_words(chore) %>
+        <span><%= chore.current_assignee_id == current_user.id ? "You" : (chore.current_assignee&.name || "Nobody yet") %></span>
+
+        <% if day.nil? && chore.scheduled? %>
+          <span><%= chore.frequency_in_words %></span>
+        <% end %>
+
+        <% if chore.scheduled? && (day.nil? || chore.next_due_on < Date.current) %>
+          <span><%= due_in_words(chore) %></span>
+        <% end %>
       <% end %>
     </span>
   </span>
 
-  <%= avatar(chore.current_assignee) %>
+  <%# Whose turn a later repeat is gets decided when the chore is done. %>
+  <% if !a_later_repeat %>
+    <%= avatar(chore.current_assignee) %>
+  <% end %>
   <%= render "shared/icon", name: "chevron" %>
 </a>

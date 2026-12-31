@@ -1,18 +1,18 @@
-<%# Shown on the Settings page. notifications_controller.js unhides the part that fits this device. %>
+<%# Shown in Settings, under Notifications. notifications_controller.js unhides the part that fits this device. %>
 <%
   this_phone = current_user.push_subscriptions.where({ :id => cookies.signed[:push_subscription_id] }).at(0)
 %>
 <div class="card" data-controller="notifications"
      data-notifications-public-key-value="<%= ENV["VAPID_PUBLIC_KEY"] %>"
      data-notifications-registered-value="<%= this_phone.present? %>">
-  <h3>ChoreMate on your phone</h3>
+  <h2>ChoreMate on your phone</h2>
 
   <div data-notifications-target="state" data-state="install" hidden>
     <p>Add ChoreMate to your Home Screen to use it like an app and get notifications:</p>
     <ol class="list-decimal pl-5">
       <li>Open this page in Safari and tap the Share button.</li>
       <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-      <li>Open ChoreMate from your Home Screen, sign in, and come back to Account to turn on notifications.</li>
+      <li>Open ChoreMate from your Home Screen, sign in, and come back to Settings, then Notifications.</li>
     </ol>
   </div>
 

@@ -85,7 +85,7 @@ body.appdev-styles h2 {
   font-size: 1.2rem;
 }
 
-body.appdev-styles main a:not(.btn, .cm-chore, .cm-chore-name, .cm-row, .cm-score, .cm-week) {
+body.appdev-styles main a:not(.btn, .cm-back, .cm-switch a, .cm-calendar a, .cm-chore, .cm-chore-name, .cm-row, .cm-score, .cm-week) {
   color: var(--cm-green);
 }
 
@@ -325,8 +325,19 @@ body.appdev-styles h2.cm-section-title {
   font-size: 1.1rem;
 }
 
+.cm-avatar-xl {
+  width: 3.75rem;
+  height: 3.75rem;
+  font-size: 1.6rem;
+}
+
 .cm-avatar-away {
   opacity: 0.5;
+}
+
+/* A picked avatar sits on a pale version of the person's color, so it stands out */
+.cm-avatar-emoji {
+  background-image: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.72));
 }
 
 .cm-color-0 { background-color: #0f7f76; }
@@ -481,6 +492,98 @@ body.appdev-styles .cm-check-button:hover {
   border-color: var(--fd-primary);
   background: var(--fd-primary);
   color: #fff;
+}
+
+/* ---------- Settings ---------- */
+
+body.appdev-styles h2.cm-settings-title {
+  margin: 1.5rem 0 0.5rem 0.35rem;
+  font-size: 0.95rem;
+  color: var(--fd-gray-500);
+}
+
+body.appdev-styles .cm-profile-name {
+  font-size: 1.2rem;
+}
+
+.cm-row-value {
+  display: flex;
+  gap: 0.2rem;
+  color: var(--fd-gray-500);
+  font-size: 0.95rem;
+}
+
+.cm-tint-blue   { background: rgb(96 165 250 / 0.16); color: #7db5fb; }
+.cm-tint-orange { background: rgb(251 146 60 / 0.16); color: #fba65f; }
+.cm-tint-yellow { background: rgb(250 204 21 / 0.14); color: #ecc94b; }
+.cm-tint-purple { background: rgb(196 161 255 / 0.16); color: #c4a1ff; }
+.cm-tint-green  { background: var(--fd-primary-faint); color: var(--cm-green); }
+.cm-tint-red    { background: rgb(248 113 113 / 0.16); color: #fb8a8a; }
+
+/* The "< Settings" button on the smaller pages */
+body.appdev-styles .cm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 1.1rem 0.55rem 0.7rem;
+  border: 1px solid var(--fd-gray-200);
+  border-radius: 9999px;
+  background: var(--fd-surface);
+  color: var(--fd-gray-900);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cm-back .cm-icon {
+  width: 1.1rem;
+  transform: rotate(180deg);
+}
+
+/* Choosing an avatar: circles, with a ring around the picked one */
+.cm-avatars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+body.appdev-styles .cm-avatars label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+body.appdev-styles .cm-avatars input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cm-avatars span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.cm-avatars input:checked + span {
+  outline: 3px solid var(--cm-green);
+  outline-offset: 3px;
+}
+
+.cm-avatars input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 /* ---------- Home page ---------- */
@@ -667,7 +770,175 @@ body.appdev-styles .cm-day-today h2 {
   margin: 0.6rem 0 0;
 }
 
-/* ---------- Scores page ---------- */
+/* Week / List / Calendar */
+.cm-switch {
+  display: flex;
+  max-width: 24rem;
+  margin-bottom: 1.25rem;
+  padding: 0.25rem;
+  background: var(--fd-surface);
+  border: 1px solid var(--fd-gray-200);
+  border-radius: 9999px;
+}
+
+body.appdev-styles .cm-switch a {
+  flex: 1;
+  padding: 0.6rem 0.5rem;
+  border-radius: 9999px;
+  color: var(--fd-gray-600);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+body.appdev-styles .cm-switch a[aria-current] {
+  background: var(--fd-primary);
+  color: #fff;
+}
+
+/* A repeat further ahead, which nobody has been picked for yet */
+.cm-chore-repeat .cm-tile-icon {
+  opacity: 0.6;
+}
+
+body.appdev-styles main .cm-chore-repeat .cm-chore-name {
+  color: var(--fd-gray-600);
+}
+
+.cm-month {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+body.appdev-styles .cm-month h2 {
+  margin: 0;
+}
+
+.cm-month a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+}
+
+.cm-month-back .cm-icon {
+  transform: rotate(180deg);
+}
+
+.cm-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem 0;
+  text-align: center;
+}
+
+.cm-calendar small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--fd-gray-500);
+}
+
+body.appdev-styles .cm-calendar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0;
+  color: var(--fd-gray-900);
+  text-decoration: none;
+}
+
+.cm-calendar strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.cm-calendar a:hover strong {
+  background: var(--fd-gray-100);
+}
+
+.cm-calendar-other strong {
+  color: var(--fd-gray-400);
+}
+
+.cm-calendar .cm-calendar-today strong {
+  color: var(--cm-green);
+}
+
+.cm-calendar a[aria-current] strong {
+  background: var(--fd-primary);
+  color: #fff;
+}
+
+.cm-legend i {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: 0 0.15rem 0.1rem 0.6rem;
+  border-radius: 9999px;
+}
+
+.cm-legend {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--fd-gray-500);
+}
+
+i.cm-dot-is-due {
+  background: var(--cm-green);
+}
+
+i.cm-dot-is-done {
+  background: var(--fd-gray-400);
+}
+
+.cm-nothing {
+  margin-left: 0.35rem;
+  color: var(--fd-gray-500);
+}
+
+/* ---------- Streak and scores, on the Household page ---------- */
+
+.cm-streak {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: rgb(251 146 60 / 0.1);
+  border: 1px solid rgb(251 146 60 / 0.25);
+  border-radius: var(--fd-radius-card);
+}
+
+.cm-streak-flame {
+  font-size: 2rem;
+}
+
+.cm-streak strong {
+  display: block;
+  font-size: 1.2rem;
+  color: #fdba74;
+}
+
+.cm-streak div span {
+  font-size: 0.9rem;
+  color: var(--fd-gray-600);
+}
+
+.cm-section-title small {
+  font-weight: 400;
+  color: var(--fd-gray-500);
+}
 
 .cm-score {
   display: flex;
@@ -695,6 +966,10 @@ body.appdev-styles main a.cm-score {
   gap: 0.35rem;
   margin-bottom: 0.4rem;
   font-weight: 600;
+}
+
+.cm-score-body .cm-chore-meta {
+  margin-top: 0.35rem;
 }
 
 .cm-score-name span {

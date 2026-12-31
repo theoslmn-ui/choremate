@@ -30,9 +30,8 @@ Rails.application.routes.draw do
 
   #------------------------------
 
-  # Who does what this week, and who has done how much
+  # Who does what, and when
   get("/schedule", { :controller => "schedules", :action => "index" })
-  get("/scores", { :controller => "scores", :action => "index" })
 
   #------------------------------
   # My household
@@ -55,6 +54,15 @@ Rails.application.routes.draw do
   post("/make_leader/:path_id", { :controller => "households", :action => "make_leader" })
 
   #------------------------------
+  # Settings
+
+  get("/settings", { :controller => "settings", :action => "index" })
+  get("/settings/profile", { :controller => "settings", :action => "profile" })
+  post("/update_profile", { :controller => "settings", :action => "update_profile" })
+  get("/settings/notifications", { :controller => "settings", :action => "notifications" })
+  get("/settings/delete_account", { :controller => "settings", :action => "delete_account" })
+
+  #------------------------------
   # My away dates
 
   get("/away", { :controller => "away_dates", :action => "edit" })
@@ -75,7 +83,7 @@ Rails.application.routes.draw do
   get("/privacy", { :controller => "pages", :action => "privacy" })
 
   #------------------------------
-  # Accounts: sign up, sign in, sign out, edit profile
+  # Accounts: sign up, sign in, sign out, change email or password
 
   devise_for :users, :controllers => { :registrations => "accounts", :omniauth_callbacks => "google_sign_ins" }
 

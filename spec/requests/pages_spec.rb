@@ -19,29 +19,45 @@ describe "The main pages", type: :request do
     add_chore("Secret chore", zed, Date.current)
     sign_in alice
 
-    get "/schedule"
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Mop the hall", "2 days late", "Paint the fence")
-    expect(response.body).not_to include("Secret chore")
+    ["week", "list", "calendar", "nonsense"].each do |view|
+      get "/schedule", params: { view: view }
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Mop the hall", "2 days late")
+      expect(response.body).not_to include("Secret chore")
+    end
+
+    get "/schedule", params: { view: "list" }
+    expect(response.body).to include("Weekly", "Paint the fence")
   end
 
-  it "shows only this household's scores" do
+  it "shows only this household's scores and history" do
     add_chore("Mop the hall", alice, Date.current).mark_done(alice)
     add_chore("Secret chore", zed, Date.current).mark_done(zed)
     sign_in alice
 
-    get "/scores", params: { who: zed.id }
+    get "/household", params: { who: zed.id }
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Mop the hall", "1 chore")
     expect(response.body).not_to include("Secret chore", "Zed")
+  end
+
+  it "shows a picked day in the calendar, and copes with silly dates" do
+    add_chore("Paint the fence", alice, Date.current + 40)
+    sign_in alice
+
+    get "/schedule", params: { view: "calendar", day: (Date.current + 40).iso8601 }
+    expect(response.body).to include("Paint the fence", (Date.current + 40).strftime("%B %Y"))
+
+    ["9999-12-31", "0001-01-01", "2027-02-31", "hello"].each do |day|
+      get "/schedule", params: { view: "calendar", day: day }
+      expect(response).to have_http_status(:ok)
+    end
   end
 
   it "sends people without a household back home" do
     sign_in User.create!(name: "Gina", email: "gina@example.com", password: "choremate-demo")
 
     get "/schedule"
-    expect(response).to redirect_to("/")
-    get "/scores"
     expect(response).to redirect_to("/")
     get "/"
     expect(response).to have_http_status(:ok)

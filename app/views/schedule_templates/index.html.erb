@@ -7,48 +7,10 @@
   <a href="/chores/new" class="btn">+ Add a chore</a>
 </div>
 
-<div class="cm-days">
-  <% @days.each do |a_day| %>
-    <% chores = @chores_by_day.fetch(a_day, []) %>
-
-    <section class="cm-day <%= "cm-day-today" if a_day == Date.current %>">
-      <div class="cm-day-badge">
-        <span><%= a_day.strftime("%a") %></span>
-        <strong><%= a_day.day %></strong>
-      </div>
-
-      <div class="cm-day-body">
-        <h2>
-          <% if a_day == Date.current %>
-            Today
-          <% elsif a_day == Date.current + 1 %>
-            Tomorrow
-          <% else %>
-            <%= a_day.strftime("%A") %>
-          <% end %>
-        </h2>
-        <p><%= a_day.strftime("%B %-d") %> · <%= chores.any? ? pluralize(chores.length, "chore") : "Nothing planned" %></p>
-
-        <% if chores.any? %>
-          <div class="cm-group">
-            <%= render partial: "chore_templates/chore_link", collection: chores, as: :chore %>
-          </div>
-        <% end %>
-      </div>
-    </section>
+<div class="cm-switch" role="group" aria-label="How to show the schedule">
+  <% [["week", "Week"], ["list", "List"], ["calendar", "Calendar"]].each do |view, label| %>
+    <a href="/schedule?view=<%= view %>" <%= "aria-current=true" if @view == view %>><%= label %></a>
   <% end %>
 </div>
 
-<% if @later_chores.any? %>
-  <h2 class="cm-section-title">Later <span class="cm-count"><%= @later_chores.length %></span></h2>
-  <div class="cm-group">
-    <%= render partial: "chore_templates/chore_link", collection: @later_chores, as: :chore %>
-  </div>
-<% end %>
-
-<% if @as_needed_chores.any? %>
-  <h2 class="cm-section-title">When needed <span class="cm-count"><%= @as_needed_chores.length %></span></h2>
-  <div class="cm-group">
-    <%= render partial: "chore_templates/chore_link", collection: @as_needed_chores, as: :chore %>
-  </div>
-<% end %>
+<%= render "schedule_templates/#{@view}" %>

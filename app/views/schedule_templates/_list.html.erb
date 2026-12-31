@@ -1,0 +1,12 @@
+<%# Every chore, grouped by how often it repeats. %>
+<% if @groups.empty? %>
+  <p class="text-gray-500">No chores yet.</p>
+<% end %>
+
+<% @groups.each do |heading, chores| %>
+  <h2 class="cm-section-title"><%= heading %> <span class="cm-count"><%= chores.length %></span></h2>
+
+  <div class="cm-group">
+    <%= render partial: "chore_templates/chore_link", collection: chores, as: :chore, locals: { day: nil } %>
+  </div>
+<% end %>

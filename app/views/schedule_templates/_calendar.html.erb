@@ -1,0 +1,68 @@
+<%# A month. Picking a day only reloads this frame; the chore links leave it. %>
+<%
+  chores = @chores_by_day.fetch(@day, [])
+  completions = @completions_by_day.fetch(@day, [])
+  previous_month = @day.prev_month.beginning_of_month
+  next_month = @day.next_month.beginning_of_month
+%>
+<turbo-frame id="calendar" target="_top">
+  <div class="card">
+    <div class="cm-month">
+      <% if previous_month >= @first_day %>
+        <a href="/schedule?view=calendar&day=<%= previous_month %>" class="cm-month-back" data-turbo-frame="calendar" data-turbo-action="advance" aria-label="Previous month"><%= render "shared/icon", name: "chevron" %></a>
+      <% else %>
+        <span></span>
+      <% end %>
+
+      <h2><%= @day.strftime("%B %Y") %></h2>
+
+      <% if next_month <= @last_day %>
+        <a href="/schedule?view=calendar&day=<%= next_month %>" data-turbo-frame="calendar" data-turbo-action="advance" aria-label="Next month"><%= render "shared/icon", name: "chevron" %></a>
+      <% else %>
+        <span></span>
+      <% end %>
+    </div>
+
+    <div class="cm-calendar">
+      <% @days.first(7).each do |a_day| %>
+        <small><%= a_day.strftime("%a").first(2) %></small>
+      <% end %>
+
+      <% @days.each do |a_day| %>
+        <%
+          due = @chores_by_day.fetch(a_day, []).length
+          done = @completions_by_day.fetch(a_day, []).length
+          label = "#{a_day.strftime("%A, %B %-d")}: #{due} due, #{done} done"
+          dots = Array.new(due, "due") + Array.new(done, "done")
+        %>
+        <a href="/schedule?view=calendar&day=<%= a_day %>" data-turbo-frame="calendar" data-turbo-action="advance"
+           class="<%= "cm-calendar-today" if a_day == Date.current %> <%= "cm-calendar-other" if a_day.month != @day.month %>"
+           aria-label="<%= label %>" <%= "aria-current=date" if a_day == @day %>>
+          <strong><%= a_day.day %></strong>
+          <span class="cm-week-dots"><% dots.first(3).each do |kind| %><i class="cm-dot-is-<%= kind %>"></i><% end %></span>
+        </a>
+      <% end %>
+    </div>
+
+    <p class="cm-legend"><i class="cm-dot-is-due"></i> Due <i class="cm-dot-is-done"></i> Done</p>
+  </div>
+
+  <h2 class="cm-section-title"><%= day_name(@day) %>, <%= @day.strftime("%B %-d") %></h2>
+
+  <% if chores.empty? && completions.empty? %>
+    <p class="cm-nothing"><%= @day < Date.current ? "Nothing was done." : "Nothing planned." %></p>
+  <% end %>
+
+  <% if chores.any? %>
+    <div class="cm-group">
+      <%= render partial: "chore_templates/chore_link", collection: chores, as: :chore, locals: { day: @day } %>
+    </div>
+  <% end %>
+
+  <% if completions.any? %>
+    <div class="card">
+      <h2>Done</h2>
+      <%= render "shared/completions", completions: completions %>
+    </div>
+  <% end %>
+</turbo-frame>

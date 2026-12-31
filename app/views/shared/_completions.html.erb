@@ -1,0 +1,18 @@
+<%# Who did what, and when. Local: completions. %>
+<ul class="cm-timeline">
+  <% completions.each do |a_completion| %>
+    <li>
+      <%= avatar(a_completion.user, "sm") %>
+
+      <span>
+        <strong><%= a_completion.user&.name || "A former roommate" %></strong>
+        did
+        <a href="/chores/<%= a_completion.chore_id %>"><%= a_completion.chore.name %></a>
+      </span>
+
+      <span class="cm-timeline-when" title="<%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>">
+        <%= time_ago_in_words(a_completion.completed_at) %> ago
+      </span>
+    </li>
+  <% end %>
+</ul>

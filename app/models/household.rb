@@ -16,6 +16,8 @@ class Household < ApplicationRecord
   has_many(:users, class_name: "User", foreign_key: "household_id", dependent: :nullify)
   has_many(:chores, class_name: "Chore", foreign_key: "household_id", dependent: :destroy)
 
+  has_many(:completions, through: :chores)
+
   # The roommate in charge: only they can accept, remove, or make someone else leader.
   belongs_to(:leader, class_name: "User", foreign_key: "leader_id", optional: true)
 
@@ -41,6 +43,59 @@ class Household < ApplicationRecord
       self.leader_id = self.users.order({ :id => :asc }).first&.id
       self.save
     end
+  end
+
+  # Which chores fall on each day from today to `last_day`, e.g. { a_date => [chore, chore] }.
+  def chores_by_day(last_day)
+    days = Hash.new { |hash, day| hash[day] = [] }
+
+    self.chores.includes(:current_assignee).order({ :name => :asc }).each do |a_chore|
+      a_chore.due_dates(last_day).each { |a_date| days[a_date].push(a_chore) }
+    end
+
+    return days
+  end
+
+  # How many days in a row someone did a chore. Today only counts once something's done,
+  # so the streak isn't lost until the day is over.
+  def day_streak
+    days = self.completions.pluck(:completed_at).map(&:to_date).to_set
+    a_day = Date.current
+
+    if !days.include?(a_day)
+      a_day = a_day - 1
+    end
+
+    streak = 0
+
+    while days.include?(a_day)
+      streak = streak + 1
+      a_day = a_day - 1
+    end
+
+    return streak
+  end
+
+  # How many turns in a row each roommate has done on time, e.g. { user_id => 3 }.
+  # A late turn starts them over. Only their own turns count: if someone else covers one on
+  # time, their streak stays as it was, and helping with a late one doesn't hurt the helper.
+  def on_time_streaks
+    past_turns = self.completions.where.not({ :due_on => nil }).order({ :completed_at => :desc, :id => :desc }).group_by(&:turn_user_id)
+    late_now = self.chores.select { |a_chore| a_chore.scheduled? && a_chore.next_due_on.present? && a_chore.next_due_on < Date.current }
+    late_user_ids = late_now.map(&:current_assignee_id)
+
+    streaks = {}
+
+    self.users.each do |a_roommate|
+      if late_user_ids.include?(a_roommate.id)
+        streaks[a_roommate.id] = 0
+      else
+        turns_since_late = past_turns.fetch(a_roommate.id, []).take_while(&:on_time?)
+        streaks[a_roommate.id] = turns_since_late.count { |a_turn| a_turn.user_id == a_roommate.id }
+      end
+    end
+
+    return streaks
   end
 
   private

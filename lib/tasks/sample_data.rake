@@ -196,6 +196,9 @@ task({ sample_data: :environment }) do
       completion.chore_id = chore.id
       completion.user_id = members[i % members.length].id
       completion.completed_at = (gap * (i + 1)).ago.change(hour: rand(9..21), min: rand(0..59))
+      completion.turn_user_id = completion.user_id
+      # The oldest ones were a day late.
+      completion.due_on = i < 4 ? completion.completed_at.to_date : completion.completed_at.to_date - 1
       completion.save
     end
   end

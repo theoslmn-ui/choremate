@@ -1,0 +1,76 @@
+<%
+  the_household = current_user.household
+  away = current_user.away_from.present? && current_user.away_until >= Date.current
+%>
+
+<div class="cm-page-title">
+  <div>
+    <h1>Settings</h1>
+    <p>
+      <% if the_household.present? %>
+        <%= the_household.name %> · <%= pluralize(the_household.users.count, "roommate") %>
+      <% else %>
+        No household yet
+      <% end %>
+    </p>
+  </div>
+</div>
+
+<div class="cm-group">
+  <a href="/settings/profile" class="cm-row">
+    <%= avatar(current_user, "xl") %>
+    <span class="cm-chore-body">
+      <span class="cm-profile-name"><%= current_user.name %></span>
+      <span class="cm-chore-meta">
+        <% if the_household.present? %>
+          <span><%= the_household.leader_id == current_user.id ? "👑 Leader" : "Roommate" %></span>
+        <% end %>
+        <span>Edit profile</span>
+      </span>
+    </span>
+    <%= render "shared/icon", name: "chevron" %>
+  </a>
+</div>
+
+<h2 class="cm-settings-title">Your household</h2>
+<div class="cm-group">
+  <% if the_household.present? %>
+    <%= render "settings_templates/row", path: "/household", icon: "household", tint: "blue", label: "Roommates",
+          value: safe_join(the_household.users.order(:id).first(4).map { |a_roommate| avatar(a_roommate, "sm") }) %>
+    <%= render "settings_templates/row", path: "/away", icon: "suitcase", tint: "orange", label: "Away dates",
+          value: (away ? "#{current_user.away_from.strftime("%b %-d")} – #{current_user.away_until.strftime("%b %-d")}" : "None") %>
+  <% else %>
+    <%= render "settings_templates/row", path: "/", icon: "home", tint: "blue", label: "Join or start a household", value: nil %>
+  <% end %>
+</div>
+
+<h2 class="cm-settings-title">For you</h2>
+<div class="cm-group">
+  <% if PushSubscription.available? %>
+    <%= render "settings_templates/row", path: "/settings/notifications", icon: "bell", tint: "yellow", label: "Notifications", value: nil %>
+  <% end %>
+  <%= render "settings_templates/row", path: "/users/edit", icon: "lock", tint: "purple", label: "Signing in", value: sign_in_methods(current_user).delete_prefix("a ").upcase_first %>
+</div>
+
+<h2 class="cm-settings-title">About</h2>
+<div class="cm-group">
+  <%= render "settings_templates/row", path: "/privacy", icon: "shield", tint: "green", label: "Privacy", value: nil %>
+</div>
+
+<h2 class="cm-settings-title">Account</h2>
+<div class="cm-group">
+  <form action="/users/sign_out" method="post">
+    <input type="hidden" name="_method" value="delete">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <button type="submit" class="cm-row cm-row-danger">
+      <span class="cm-tile-icon cm-tint-red"><%= render "shared/icon", name: "door" %></span>
+      Sign out
+    </button>
+  </form>
+
+  <a href="/settings/delete_account" class="cm-row cm-row-danger">
+    <span class="cm-tile-icon cm-tint-red"><%= render "shared/icon", name: "trash" %></span>
+    <span class="cm-chore-body">Delete my account</span>
+  </a>
+</div>
