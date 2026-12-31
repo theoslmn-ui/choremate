@@ -1,19 +1,13 @@
-<nav aria-label="breadcrumb">
-  <ul>
-    <li><a href="/">Chores</a></li>
-    <li>Household</li>
-  </ul>
-</nav>
-
 <% i_am_leader = @the_household.leader_id == current_user.id %>
 
-<div class="card">
-  <header>
-    <h1>
-      <%= @the_household.name %>
-    </h1>
-  </header>
+<div class="cm-page-title">
+  <div>
+    <h1><%= @the_household.name %></h1>
+    <p><%= pluralize(@list_of_roommates.length, "roommate") %></p>
+  </div>
+</div>
 
+<div class="card">
   <p>
     👑 Leader: <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
     <% if i_am_leader %>

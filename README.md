@@ -29,7 +29,7 @@ Rails to boot before sending visitors; the `/up` route is already in `config/rou
 ## ChoreMate on your phone
 
 On an iPhone (iOS 16.4 or later), open the site in Safari, tap Share, then **Add to Home Screen**.
-Open ChoreMate from the Home Screen, sign in, and turn on notifications on the Account page.
+Open ChoreMate from the Home Screen, sign in, and turn on notifications on the Settings page.
 
 Notifications need one pair of keys. Make them once with `npx web-push generate-vapid-keys`, then
 paste both into Render's Environment tab as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Keep the
@@ -46,6 +46,6 @@ notifications on again.
 4. Publish the consent screen. Until then, only the test users you list can sign in.
 
 Someone who already has a ChoreMate account signs in with their password once, then connects Google
-on the Account page.
+on the Settings page.
 
 All files are covered by the MIT license, see [LICENSE.txt](LICENSE.txt).

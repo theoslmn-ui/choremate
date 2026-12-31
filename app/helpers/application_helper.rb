@@ -24,6 +24,47 @@ module ApplicationHelper
     return content_tag(:span, user.name.first.upcase, { :class => classes.join(" "), :title => title })
   end
 
+  # A little picture for a chore, guessed from the words in its name. The first match wins.
+  def chore_emoji(chore)
+    pictures = {
+      /recycl/ => "♻️",
+      /trash|garbage|rubbish|\bbins?\b/ => "🗑️",
+      /restock|\bbuy\b|grocer|shopping/ => "🛒",
+      /dish|fridge|kitchen|stove|oven|counter|microwave|cook/ => "🍽️",
+      /bath|toilet|shower|\bsink\b/ => "🛁",
+      /laundry|towel|sheets/ => "🧺",
+      /plant|garden|lawn/ => "🪴",
+      /window|mirror/ => "🪟",
+      /\b(pet|dog|cat|litter)/ => "🐾",
+      /vacuum|sweep|mop|floor|dust/ => "🧹",
+      /living|couch|sofa/ => "🛋️",
+      /\bbed/ => "🛏️"
+    }
+
+    _words, picture = pictures.find { |words, _picture| chore.name.downcase.match?(words) }
+
+    return picture || "✨"
+  end
+
+  # When a chore is due, e.g. "Due tomorrow", or how often if it has no date.
+  def due_in_words(chore)
+    if !chore.scheduled? || chore.next_due_on.blank?
+      return chore.frequency_in_words
+    end
+
+    days = (chore.next_due_on - Date.current).to_i
+
+    if days < 0
+      return "#{pluralize(-days, "day")} late"
+    elsif days == 0
+      return "Due today"
+    elsif days == 1
+      return "Due tomorrow"
+    else
+      return "Due #{chore.next_due_on.strftime("%a, %b %-d")}"
+    end
+  end
+
   # The short words on a chore's status pill.
   def status_label(chore)
     labels = {
