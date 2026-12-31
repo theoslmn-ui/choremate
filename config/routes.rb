@@ -58,6 +58,15 @@ Rails.application.routes.draw do
   post("/clear_away_dates", { :controller => "away_dates", :action => "destroy" })
 
   #------------------------------
+  # ChoreMate as a phone app: what "Add to Home Screen" uses, and notifications
+
+  get("/manifest", { :controller => "rails/pwa", :action => "manifest", :as => :pwa_manifest })
+  get("/service-worker", { :controller => "rails/pwa", :action => "service_worker", :as => :pwa_service_worker })
+
+  post("/insert_push_subscription", { :controller => "push_subscriptions", :action => "create" })
+  post("/delete_push_subscription", { :controller => "push_subscriptions", :action => "destroy" })
+
+  #------------------------------
   # Accounts: sign up, sign in, sign out, edit profile
 
   devise_for :users

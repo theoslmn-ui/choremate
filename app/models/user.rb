@@ -35,6 +35,9 @@ class User < ApplicationRecord
   has_many(:flagged_chores, class_name: "Chore", foreign_key: "flagged_by_id", dependent: :nullify)
   has_many(:completions, class_name: "Completion", foreign_key: "user_id", dependent: :nullify)
 
+  # The phones I've turned notifications on for.
+  has_many(:push_subscriptions, class_name: "PushSubscription", foreign_key: "user_id", dependent: :destroy)
+
   # A household I've asked to join, waiting for its leader to accept me.
   belongs_to(:requested_household, class_name: "Household", foreign_key: "requested_household_id", optional: true)
 
@@ -44,6 +47,17 @@ class User < ApplicationRecord
   # Deleting my account works like leaving my household first: my chores and the
   # leader role pass to the rest of my roommates.
   before_destroy(:leave_household_first)
+
+  # Show a notification on all my phones. Returns true if it went out to at least one.
+  def notify_phones(title, body, path)
+    if !PushSubscription.available?
+      return false
+    end
+
+    results = self.push_subscriptions.map { |a_phone| a_phone.deliver(title, body, path) }
+
+    return results.any?
+  end
 
   # True if the user has said they're away on this date.
   def away_on?(date)

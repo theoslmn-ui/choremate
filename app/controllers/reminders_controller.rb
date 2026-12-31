@@ -19,6 +19,6 @@ class RemindersController < ApplicationController
 
     sent = Chore.send_reminders
 
-    render({ :plain => "Sent #{sent.length} reminder emails.\n" })
+    render({ :plain => "Sent #{sent.length} reminders.\n" })
   end
 end

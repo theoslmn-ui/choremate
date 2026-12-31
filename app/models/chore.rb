@@ -115,11 +115,11 @@ class Chore < ApplicationRecord
     return next_date
   end
 
-  # Reminder emails. The send_reminders rake task asks these each time it runs.
+  # Reminders, by email and phone notification. The send_reminders rake task asks these each time it runs.
 
-  # Email whoever's turn it is about chores that are coming up or overdue.
+  # Remind whoever's turn it is about chores that are coming up or overdue.
   # Used by `rake send_reminders` and by the daily /send_reminders URL.
-  # Returns one line per email sent, like "Overdue: Clean the bathroom -> Dave".
+  # Returns one line per reminder sent, like "Overdue: Clean the bathroom -> Dave".
   def self.send_reminders
     sent = []
 
@@ -129,17 +129,23 @@ class Chore < ApplicationRecord
         next
       end
 
-      # One email that can't be delivered (say, to an address the mail service refuses)
-      # shouldn't stop everyone else's reminders, so a failure is noted and skipped.
-      # The chore isn't marked as reminded, so it's tried again the next day.
+      # One reminder that goes wrong shouldn't stop everyone else's, so a failure is noted
+      # and skipped. A chore whose reminder didn't get through by email or phone isn't
+      # marked as reminded, so it's tried again the next day.
       begin
         if a_chore.overdue_reminder_needed?
-          ChoreMailer.overdue(a_chore).deliver_now
+          if !a_chore.remind_assignee(ChoreMailer.overdue(a_chore), "This is overdue, and it's your turn.")
+            next
+          end
+
           a_chore.overdue_reminded_at = Time.current
           a_chore.save
           sent.push("Overdue: #{a_chore.name} -> #{a_chore.current_assignee.name}")
         elsif a_chore.due_soon_reminder_needed?
-          ChoreMailer.due_soon(a_chore).deliver_now
+          if !a_chore.remind_assignee(ChoreMailer.due_soon(a_chore), "It's your turn. Due #{a_chore.next_due_on.strftime("%A, %B %-d")}.")
+            next
+          end
+
           a_chore.due_soon_reminded_at = Time.current
           a_chore.save
           sent.push("Due soon: #{a_chore.name} -> #{a_chore.current_assignee.name}")
@@ -150,6 +156,23 @@ class Chore < ApplicationRecord
     end
 
     return sent
+  end
+
+  # Send one reminder both ways. They're separate, so a phone still gets its notification
+  # when the email can't be delivered (say, to an address the mail service refuses).
+  # Returns true if at least one of them got through.
+  def remind_assignee(email, phone_message)
+    notified = self.current_assignee.notify_phones(self.name, phone_message, "/chores/#{self.id}")
+
+    begin
+      email.deliver_now
+      emailed = true
+    rescue StandardError => error
+      Rails.logger.error("Reminder email for chore #{self.id} failed: #{error.message}")
+      emailed = false
+    end
+
+    return emailed || notified
   end
 
   # Time for the "coming up" email? That's from `remind_days_before` days before the due

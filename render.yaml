@@ -26,4 +26,9 @@ services:
       # secret (copy it from Render's Environment tab into the repo's REMINDERS_TOKEN secret).
       - key: REMINDERS_TOKEN
         generateValue: true
+      # Phone notifications: make the pair with `npx web-push generate-vapid-keys` (see the README).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
       # Add RESEND_API_KEY yourself in Render's Environment tab to turn on real emails.
