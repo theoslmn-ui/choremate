@@ -67,6 +67,10 @@ Rails.application.routes.draw do
   post("/delete_push_subscription", { :controller => "push_subscriptions", :action => "destroy" })
 
   #------------------------------
+  # What ChoreMate stores and why. Public: Google links to it from its sign-in screen.
+  get("/privacy", { :controller => "pages", :action => "privacy" })
+
+  #------------------------------
   # Accounts: sign up, sign in, sign out, edit profile
 
   devise_for :users, :controllers => { :registrations => "accounts", :omniauth_callbacks => "google_sign_ins" }
