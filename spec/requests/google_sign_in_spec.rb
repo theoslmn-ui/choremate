@@ -26,7 +26,7 @@ describe "Signing in with Google", type: :request do
   end
 
   def alice(**extra)
-    User.create!({ name: "Alice", email: "alice@example.com", password: "appdev" }.merge(extra))
+    User.create!({ name: "Alice", email: "alice@example.com", password: "choremate-demo" }.merge(extra))
   end
 
   it "makes an account the first time, and signs into the same one after that" do
@@ -70,7 +70,7 @@ describe "Signing in with Google", type: :request do
   end
 
   it "won't connect a Google account that someone else is using" do
-    User.create!(name: "Bob", email: "bob@example.com", password: "appdev", google_uid: "g-1")
+    User.create!(name: "Bob", email: "bob@example.com", password: "choremate-demo", google_uid: "g-1")
     user = alice
     sign_in user
     google_says
@@ -105,9 +105,9 @@ describe "Signing in with Google", type: :request do
     put "/users", params: { user: { name: "Ali", email: user.email, password: "", password_confirmation: "" } }
     expect(user.reload).to have_attributes(name: "Ali", password_set: false)
 
-    put "/users", params: { user: { name: "Ali", email: user.email, password: "secret1", password_confirmation: "secret1" } }
+    put "/users", params: { user: { name: "Ali", email: user.email, password: "new-secret-1", password_confirmation: "new-secret-1" } }
     expect(user.reload.password_set).to be(true)
-    expect(user.valid_password?("secret1")).to be(true)
+    expect(user.valid_password?("new-secret-1")).to be(true)
   end
 
   it "still asks everyone else for their current password" do
@@ -115,7 +115,7 @@ describe "Signing in with Google", type: :request do
     sign_in user
     put "/users", params: { user: { name: "Hacked", email: user.email } }
     expect(user.reload.name).to eq("Alice")
-    put "/users", params: { user: { name: "Ali", email: user.email, password: "", password_confirmation: "", current_password: "appdev" } }
+    put "/users", params: { user: { name: "Ali", email: user.email, password: "", password_confirmation: "", current_password: "choremate-demo" } }
     expect(user.reload.name).to eq("Ali")
   end
 

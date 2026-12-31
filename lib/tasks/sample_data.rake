@@ -1,5 +1,13 @@
 desc "Fill the database tables with some sample data"
 task({ sample_data: :environment }) do
+  # This deletes everyone's real accounts and chores, so never run it on the live site...
+  if !Rails.env.local?
+    abort("sample_data deletes everything in the database, so it only runs in development and test.")
+  end
+
+  # ...or from here while connected to the live site's database.
+  ActiveRecord::Tasks::DatabaseTasks.check_protected_environments!(Rails.env)
+
   srand(42)
 
   puts "Sample data task running"
@@ -27,7 +35,7 @@ task({ sample_data: :environment }) do
   puts "There are now #{Household.count} rows in the households table."
 
   # Users
-  # Everyone's password is "appdev", so you can sign in as any of them.
+  # Everyone's password is "choremate-demo", so you can sign in as any of them.
 
   roommates = [
     { name: "Alice", household: maple },
@@ -42,7 +50,7 @@ task({ sample_data: :environment }) do
     user = User.new
     user.name = roommate.fetch(:name)
     user.email = "#{roommate.fetch(:name).downcase}@example.com"
-    user.password = "appdev"
+    user.password = "choremate-demo"
     user.household_id = roommate.fetch(:household).id
     user.save
   end
@@ -66,7 +74,7 @@ task({ sample_data: :environment }) do
   gina = User.new
   gina.name = "Gina"
   gina.email = "gina@example.com"
-  gina.password = "appdev"
+  gina.password = "choremate-demo"
   gina.requested_household_id = maple.id
   gina.save
 
@@ -204,5 +212,5 @@ task({ sample_data: :environment }) do
 
   puts "There are now #{Completion.count} rows in the completions table."
 
-  puts "Done! Sign in as alice@example.com (or bob, carol, dave, eve, frank) with password appdev."
+  puts "Done! Sign in as alice@example.com (or bob, carol, dave, eve, frank) with password choremate-demo."
 end
