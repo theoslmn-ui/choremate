@@ -1,3 +1,5 @@
+# Runs ChoreMate's tests on every pull request, and again on main after a merge.
+# The results show at the bottom of the pull request, and in the Actions tab.
 name: CI
 
 on:
@@ -5,12 +7,58 @@ on:
   push:
     branches: [ main ]
 
+# The tests only need to read the code.
+permissions:
+  contents: read
+
+# Pushed again before the last run finished? Only the newest one matters.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # All jobs are currently disabled. Uncomment a job below to enable it.
-  placeholder:
-      runs-on: ubuntu-latest
-      steps:
-        - run: 'echo "CI jobs disabled"'
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # A throwaway database, just for this run. It has nothing to do with the live one.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: "postgres://postgres:postgres@localhost:5432/choremate?encoding=utf8"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      # Runs every migration from the start, like a brand new database would.
+      - name: Set up database
+        run: bin/rails db:create db:migrate
+
+      - name: Run tests
+        run: bundle exec rspec
+
+  # The jobs below are turned off. Uncomment one to turn it on.
 
   # scan_ruby:
   #   runs-on: ubuntu-latest
@@ -58,40 +106,3 @@ jobs:
 
   #     - name: Lint code for consistent style
   #       run: bin/rubocop -f github
-
-  # test:
-  #   runs-on: ubuntu-latest
-  #
-  #   services:
-  #     postgres:
-  #       image: postgres
-  #       env:
-  #         POSTGRES_USER: postgres
-  #         POSTGRES_PASSWORD: postgres
-  #       ports:
-  #         - 5432:5432
-  #       options: >-
-  #         --health-cmd pg_isready
-  #         --health-interval 10s
-  #         --health-timeout 5s
-  #         --health-retries 5
-  #
-  #   env:
-  #     RAILS_ENV: test
-  #     DATABASE_URL: "postgres://postgres:postgres@localhost:5432/test_db?encoding=utf8&pool=5&timeout=5000"
-  #
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-  #
-  #     - name: Set up Ruby
-  #       uses: ruby/setup-ruby@v1
-  #       with:
-  #         ruby-version: .ruby-version
-  #         bundler-cache: true
-  #
-  #     - name: Set up database
-  #       run: bin/rails db:create db:migrate
-  #
-  #     - name: Run tests
-  #       run: bundle exec rspec
