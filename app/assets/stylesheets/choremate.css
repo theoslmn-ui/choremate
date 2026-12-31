@@ -567,3 +567,18 @@ body.appdev-styles form fieldset legend + * {
   font-size: 0.78rem;
   color: var(--fd-gray-500);
 }
+
+/* ---------- "Continue with Google" ---------- */
+
+.cm-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.cm-or {
+  margin: 1rem 0 0.5rem;
+  color: var(--fd-gray-500);
+}

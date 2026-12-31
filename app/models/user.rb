@@ -7,7 +7,9 @@
 #  away_until             :date
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  google_uid             :string
 #  name                   :string
+#  password_set           :boolean          default(TRUE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -19,13 +21,15 @@
 # Indexes
 #
 #  index_users_on_email                 (email) UNIQUE
+#  index_users_on_google_uid            (google_uid) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable,
+         :omniauthable, omniauth_providers: [:google_oauth2]
 
   validates(:name, presence: true)
   validate(:away_dates_make_sense)
@@ -37,6 +41,9 @@ class User < ApplicationRecord
 
   # The phones I've turned notifications on for.
   has_many(:push_subscriptions, class_name: "PushSubscription", foreign_key: "user_id", dependent: :destroy)
+
+  # Signed up with Google and later picked a password? Remember that they have one now.
+  before_update(:note_password_was_set, if: :will_save_change_to_encrypted_password?)
 
   # A household I've asked to join, waiting for its leader to accept me.
   belongs_to(:requested_household, class_name: "Household", foreign_key: "requested_household_id", optional: true)
@@ -57,6 +64,25 @@ class User < ApplicationRecord
     results = self.push_subscriptions.map { |a_phone| a_phone.deliver(title, body, path) }
 
     return results.any?
+  end
+
+  # Is "Continue with Google" set up? (See config/initializers/devise.rb.)
+  def self.google_sign_in_available?
+    return Devise.omniauth_configs.key?(:google_oauth2)
+  end
+
+  # A new account for someone who pressed "Continue with Google". Devise wants everyone to
+  # have a password, so they get a long random one that nobody knows.
+  def self.create_from_google(google)
+    the_user = User.new
+    the_user.google_uid = google.uid
+    the_user.email = google.info.email
+    the_user.name = google.info.name.presence || google.info.email.split("@").first
+    the_user.password = Devise.friendly_token(40)
+    the_user.password_set = false
+    the_user.save
+
+    return the_user
   end
 
   # True if the user has said they're away on this date.
@@ -95,6 +121,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def note_password_was_set
+    self.password_set = true
+  end
 
   def leave_household_first
     if self.household.present?

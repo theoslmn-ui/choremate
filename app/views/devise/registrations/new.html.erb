@@ -29,6 +29,11 @@
   </div>
 <% end %>
 
+<% if User.google_sign_in_available? %>
+  <p class="cm-or">or</p>
+  <%= render "devise/shared/google_button", label: "Continue with Google" %>
+<% end %>
+
 <%= render "devise/shared/links" %>
 
 </div>

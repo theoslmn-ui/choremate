@@ -31,4 +31,9 @@ services:
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
+      # "Continue with Google": from Google Cloud Console (see the README).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # Add RESEND_API_KEY yourself in Render's Environment tab to turn on real emails.

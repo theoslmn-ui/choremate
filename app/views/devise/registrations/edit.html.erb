@@ -17,21 +17,34 @@
     <% end %>
 
     <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
+                hint: (resource.password_set ? "leave it blank if you don't want to change it" : "optional: pick one if you also want to sign in without Google"),
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :password_confirmation,
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
+    <% if resource.password_set %>
+      <%= f.input :current_password,
+                  hint: "we need your current password to confirm your changes",
+                  required: true,
+                  input_html: { autocomplete: "current-password" } %>
+    <% end %>
   </div>
 
   <div class="form-actions">
     <%= f.button :submit, "Update" %>
   </div>
+<% end %>
+
+<% if User.google_sign_in_available? %>
+  <h3 class="mt-6">Google</h3>
+
+  <% if resource.google_uid.present? %>
+    <p>✅ Connected. You can sign in with Google.</p>
+  <% else %>
+    <p>Connect your Google account to sign in without a password.</p>
+    <%= render "devise/shared/google_button", label: "Connect Google" %>
+  <% end %>
 <% end %>
 
 <h3>Delete my account</h3>
