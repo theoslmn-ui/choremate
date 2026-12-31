@@ -1,0 +1,18 @@
+<div class="cm-narrow">
+<div class="card mt-6">
+<h1>Forgot your password?</h1>
+<p class="text-gray-500">We'll email you a link to pick a new one.</p>
+
+<%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+  <%= f.error_notification %>
+
+  <%= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" } %>
+
+  <%= f.button :submit, "Email me a link" %>
+<% end %>
+
+<div class="mt-4">
+<%= render "devise/shared/links" %>
+</div>
+</div>
+</div>

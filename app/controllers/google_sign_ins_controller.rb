@@ -18,7 +18,7 @@ class GoogleSignInsController < Devise::OmniauthCallbacksController
     # An account already uses this email, but isn't connected to Google. Don't just let
     # them in: we never checked that whoever made that account owns the email address.
     if the_user.nil? && User.exists?({ :email => google.info.email.downcase })
-      redirect_to("/users/sign_in", { :alert => "You already have an account with #{google.info.email}. Sign in with your password, then connect Google on the Account page." })
+      redirect_to("/users/sign_in", { :alert => "You already have an account with #{google.info.email}. Sign in with your password, then connect Google on the Settings page." })
       return
     end
 
@@ -46,7 +46,7 @@ class GoogleSignInsController < Devise::OmniauthCallbacksController
 
   private
 
-  # Already signed in, so this came from "Connect Google" on the Account page.
+  # Already signed in, so this came from "Connect Google" on the Settings page.
   def connect(google)
     if User.where.not({ :id => current_user.id }).exists?({ :google_uid => google.uid })
       redirect_to("/users/edit", { :alert => "That Google account is already connected to another ChoreMate account." })

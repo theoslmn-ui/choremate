@@ -1,4 +1,4 @@
-# Devise's sign-up and Account pages, with one change: people who signed up with Google
+# Devise's sign-up and Settings pages, with one change: people who signed up with Google
 # have no password, so don't ask them for it when they save changes.
 class AccountsController < Devise::RegistrationsController
   protected

@@ -1,0 +1,21 @@
+<%# One chore on the Schedule page: the whole row opens it. Local: chore. %>
+<a href="/chores/<%= chore.id %>" class="cm-chore">
+  <span class="cm-tile-icon"><%= chore_emoji(chore) %></span>
+
+  <span class="cm-chore-body">
+    <span class="cm-chore-name"><%= chore.name %></span>
+    <span class="cm-chore-meta">
+      <% if chore.current_assignee_id == current_user.id %>
+        You
+      <% else %>
+        <%= chore.current_assignee&.name || "Nobody yet" %>
+      <% end %>
+      <% if chore.scheduled? && chore.next_due_on.present? && !chore.next_due_on.between?(Date.current, Date.current + 6) %>
+        · <%= due_in_words(chore) %>
+      <% end %>
+    </span>
+  </span>
+
+  <%= avatar(chore.current_assignee) %>
+  <%= render "shared/icon", name: "chevron" %>
+</a>

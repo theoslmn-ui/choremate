@@ -30,6 +30,10 @@ Rails.application.routes.draw do
 
   #------------------------------
 
+  # Who does what this week, and who has done how much
+  get("/schedule", { :controller => "schedules", :action => "index" })
+  get("/scores", { :controller => "scores", :action => "index" })
+
   #------------------------------
   # My household
 

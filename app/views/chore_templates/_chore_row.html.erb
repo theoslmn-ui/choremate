@@ -1,0 +1,36 @@
+<%# One chore on the Home page, with a round button to mark it done. Local: chore. %>
+<% my_turn = chore.current_assignee_id == current_user.id %>
+
+<div class="cm-chore <%= "cm-chore-mine" if my_turn %>">
+  <span class="cm-tile-icon"><%= chore_emoji(chore) %></span>
+
+  <div class="cm-chore-body">
+    <a href="/chores/<%= chore.id %>" class="cm-chore-name"><%= chore.name %></a>
+
+    <div class="cm-chore-meta">
+      <% if my_turn %>
+        <span class="cm-pill cm-pill-you">Your turn</span>
+      <% elsif chore.current_assignee.present? %>
+        <span><%= chore.current_assignee.name %>'s turn</span>
+      <% else %>
+        <span>Nobody's turn yet</span>
+      <% end %>
+
+      <% if chore.flagged? %>
+        <span>🚩 <%= chore.flagged_by&.name || "Someone" %>, <%= time_ago_in_words(chore.flagged_at) %> ago</span>
+      <% else %>
+        <span><%= due_in_words(chore) %></span>
+      <% end %>
+    </div>
+  </div>
+
+  <%= avatar(chore.current_assignee) %>
+
+  <form action="/complete_chore/<%= chore.id %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <button type="submit" class="cm-check-button" title="Mark <%= chore.name %> as done" aria-label="Mark <%= chore.name %> as done">
+      <%= render "shared/icon", name: "check" %>
+    </button>
+  </form>
+</div>

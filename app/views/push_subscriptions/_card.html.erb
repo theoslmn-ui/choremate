@@ -1,4 +1,4 @@
-<%# Shown on the Account page. notifications_controller.js unhides the part that fits this device. %>
+<%# Shown on the Settings page. notifications_controller.js unhides the part that fits this device. %>
 <%
   this_phone = current_user.push_subscriptions.where({ :id => cookies.signed[:push_subscription_id] }).at(0)
 %>

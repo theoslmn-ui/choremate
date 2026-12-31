@@ -29,34 +29,17 @@ class ChoresController < ApplicationController
       end
     end
 
-    # History, at the bottom of the page: who did which chore, and when.
-    @list_of_roommates = @the_household.users.order({ :id => :asc })
+    # The numbers at the top of the page.
+    my_chores = all_chores.select { |a_chore| a_chore.current_assignee_id == current_user.id }
+    now = ["flagged", "overdue", "today"]
 
-    household_completions = Completion.joins(:chore).where({ :chores => { :household_id => @the_household.id } })
+    @my_turn_count = my_chores.length
+    @my_chores_now_count = my_chores.count { |a_chore| now.include?(a_chore.status) }
+    @needs_doing_count = all_chores.count { |a_chore| now.include?(a_chore.status) }
+    @done_this_week_count = Completion.joins(:chore).where({ :chores => { :household_id => @the_household.id }, :completed_at => 7.days.ago.. }).count
 
-    # The three numbers at the top of the page.
-    @my_turn_count = all_chores.count { |a_chore| a_chore.current_assignee_id == current_user.id }
-    @needs_doing_count = all_chores.count { |a_chore| ["flagged", "overdue", "today"].include?(a_chore.status) }
-    @done_this_week_count = household_completions.where({ :completed_at => 7.days.ago.. }).count
-
-    # How many chores each roommate did in the last 30 days.
-    @counts_last_30_days = household_completions.where({ :completed_at => 30.days.ago.. }).group(:user_id).count
-
-    # Optionally, only one roommate's history (/?who=3).
-    @selected_roommate = @list_of_roommates.where({ :id => params.fetch("who", "") }).at(0)
-
-    if @selected_roommate.present?
-      household_completions = household_completions.where({ :user_id => @selected_roommate.id })
-    end
-
-    # The last 10, or the last 30 when looking at one roommate.
-    if @selected_roommate.present?
-      how_many = 30
-    else
-      how_many = 10
-    end
-
-    @list_of_completions = household_completions.includes(:chore, :user).order({ :completed_at => :desc }).limit(how_many)
+    # How many chores are due on each day, for the week strip.
+    @due_counts = all_chores.select(&:scheduled?).map(&:next_due_on).tally
 
     render({ :template => "chore_templates/index" })
   end

@@ -1,0 +1,20 @@
+<%# The main menu: a floating bar at the bottom on phones, at the top on bigger screens. %>
+<%
+  tabs = [["/", "Home", "home"]]
+
+  if current_user.household.present?
+    tabs.push(["/schedule", "Schedule", "schedule"])
+    tabs.push(["/scores", "Scores", "scores"])
+    tabs.push(["/household", "Household", "household"])
+  end
+
+  tabs.push(["/users/edit", "Settings", "settings"])
+%>
+<nav class="cm-tabs" aria-label="Main menu">
+  <% tabs.each do |path, label, icon| %>
+    <a href="<%= path %>" <%= "aria-current=page" if request.path == path %>>
+      <%= render "shared/icon", name: icon %>
+      <span><%= label %></span>
+    </a>
+  <% end %>
+</nav>

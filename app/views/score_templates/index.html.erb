@@ -1,0 +1,68 @@
+<div class="cm-page-title">
+  <div>
+    <h1>Scores</h1>
+    <p>Chores done in the last 30 days</p>
+  </div>
+</div>
+
+<% most = [@counts_last_30_days.slice(*@list_of_roommates.map(&:id)).values.max.to_i, 1].max %>
+
+<div class="cm-group">
+  <% @list_of_roommates.sort_by { |a_roommate| -@counts_last_30_days.fetch(a_roommate.id, 0) }.each do |a_roommate| %>
+    <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
+
+    <a href="/scores?who=<%= a_roommate.id %>#history" class="cm-score <%= "cm-score-selected" if @selected_roommate == a_roommate %>">
+      <%= avatar(a_roommate, "lg") %>
+
+      <span class="cm-score-body">
+        <span class="cm-score-name">
+          <%= a_roommate.name %><%= " (you)" if a_roommate.id == current_user.id %>
+          <% if count == most %>🏆<% end %>
+          <span><%= pluralize(count, "chore") %></span>
+        </span>
+
+        <span class="cm-bar-track">
+          <span class="cm-bar-fill" style="width: <%= (count * 100.0 / most).round %>%"></span>
+        </span>
+      </span>
+    </a>
+  <% end %>
+</div>
+
+<div class="card" id="history">
+  <header class="flex items-center justify-between">
+    <h2>
+      <% if @selected_roommate.present? %>
+        Done by <%= @selected_roommate.name %>
+      <% else %>
+        Recently done
+      <% end %>
+    </h2>
+
+    <% if @selected_roommate.present? %>
+      <a href="/scores#history" class="text-sm">Show everyone</a>
+    <% end %>
+  </header>
+
+  <% if @list_of_completions.empty? %>
+    <p class="text-gray-500">Nothing yet.</p>
+  <% else %>
+    <ul class="cm-timeline">
+      <% @list_of_completions.each do |a_completion| %>
+        <li>
+          <%= avatar(a_completion.user, "sm") %>
+
+          <span>
+            <strong><%= a_completion.user&.name || "A former roommate" %></strong>
+            did
+            <a href="/chores/<%= a_completion.chore_id %>"><%= a_completion.chore.name %></a>
+          </span>
+
+          <span class="cm-timeline-when" title="<%= a_completion.completed_at.strftime("%a %b %-d, %-l:%M %p") %>">
+            <%= time_ago_in_words(a_completion.completed_at) %> ago
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
