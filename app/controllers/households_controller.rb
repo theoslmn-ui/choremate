@@ -11,6 +11,23 @@ class HouseholdsController < ApplicationController
     @list_of_roommates = @the_household.users.order({ :id => :asc })
     @list_of_join_requests = @the_household.join_requests.order({ :id => :asc })
 
+    # Scores and streaks.
+    @counts_last_30_days = @the_household.completions.where({ :completed_at => 30.days.ago.. }).group(:user_id).count
+    @day_streak = @the_household.day_streak
+    @on_time_streaks = @the_household.on_time_streaks
+
+    # Optionally, only one roommate's history (/household?who=3).
+    @selected_roommate = @list_of_roommates.where({ :id => params.fetch("who", "") }).at(0)
+
+    # The last 10, or the last 30 when looking at one roommate.
+    @list_of_completions = @the_household.completions.includes(:chore, :user).order({ :completed_at => :desc })
+
+    if @selected_roommate.present?
+      @list_of_completions = @list_of_completions.where({ :user_id => @selected_roommate.id }).limit(30)
+    else
+      @list_of_completions = @list_of_completions.limit(10)
+    end
+
     render({ :template => "household_templates/show" })
   end
 

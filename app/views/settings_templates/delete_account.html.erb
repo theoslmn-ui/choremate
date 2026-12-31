@@ -1,0 +1,22 @@
+<div class="cm-narrow">
+<%= render "shared/back_to_settings" %>
+
+<div class="card">
+  <h1>Delete my account</h1>
+
+  <p>
+    This permanently deletes your account.
+    <% if current_user.household.present? %>
+      You'll leave your household: your chores pass to your roommates<%= ", and so does the leader role" if current_user.household.leader_id == current_user.id %>.
+      Chores you've done stay in the household's history.
+    <% end %>
+  </p>
+
+  <form action="/users" method="post" data-turbo-confirm="Delete your account for good? This can't be undone.">
+    <input type="hidden" name="_method" value="delete">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+    <button type="submit" class="btn-outline text-red-600">Delete my account</button>
+  </form>
+</div>
+</div>

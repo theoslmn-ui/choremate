@@ -44,7 +44,7 @@ describe "ChoreMate as a phone app", type: :request do
     expect(alice.push_subscriptions.pluck(:endpoint)).to eq([endpoint])
     expect(enqueued_jobs.map { |job| job["job_class"] }).to eq(["PushNotificationJob"])
 
-    get "/users/edit"
+    get "/settings/notifications"
     expect(response.body).to include('data-notifications-registered-value="true"')
 
     post "/delete_push_subscription"
@@ -78,8 +78,11 @@ describe "ChoreMate as a phone app", type: :request do
   it "hides the notification card until the keys are set up" do
     allow(ENV).to receive(:[]).with("VAPID_PUBLIC_KEY").and_return(nil)
     sign_in alice
-    get "/users/edit"
-    expect(response).to have_http_status(:ok)
+    get "/settings/notifications"
+    expect(response).to redirect_to("/settings")
+
+    follow_redirect!
+    expect(response.body).not_to include('href="/settings/notifications"')
     expect(response.body).not_to include("ChoreMate on your phone")
   end
 

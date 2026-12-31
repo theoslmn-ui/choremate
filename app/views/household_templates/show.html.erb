@@ -7,28 +7,6 @@
   </div>
 </div>
 
-<div class="card">
-  <p>
-    👑 Leader: <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
-    <% if i_am_leader %>
-      (you)
-    <% end %>
-  </p>
-
-  <p>
-    To invite a roommate, have them sign up and enter this code.
-    <% if i_am_leader %>
-      You'll then accept them here.
-    <% else %>
-      <%= @the_household.leader&.name || "The leader" %> will then accept them.
-    <% end %>
-  </p>
-
-  <p>
-    <span class="cm-invite-code"><%= @the_household.invite_code %></span>
-  </p>
-</div>
-
 <% if i_am_leader && @list_of_join_requests.any? %>
   <div class="card">
     <header>
@@ -68,52 +46,128 @@
   </p>
 <% end %>
 
-<div class="card">
-  <header>
-    <h2>
-      Roommates
-    </h2>
-  </header>
+<div class="cm-streak">
+  <span class="cm-streak-flame">🔥</span>
+  <div>
+    <% if @day_streak > 0 %>
+      <strong><%= pluralize(@day_streak, "day") %> in a row</strong>
+      <span>Someone did a chore every day. Keep it going!</span>
+    <% else %>
+      <strong>No streak yet</strong>
+      <span>Do a chore today to start one.</span>
+    <% end %>
+  </div>
+</div>
 
-  <ul>
-    <% @list_of_roommates.each do |a_roommate| %>
-      <li class="cm-person">
-        <%= avatar(a_roommate) %>
+<h2 class="cm-section-title">Scores <small>last 30 days</small></h2>
 
-        <span>
-          <span class="cm-person-name"><%= a_roommate.name %></span>
+<% most = [@counts_last_30_days.slice(*@list_of_roommates.map(&:id)).values.max.to_i, 1].max %>
+
+<div class="cm-group">
+  <% @list_of_roommates.sort_by { |a_roommate| -@counts_last_30_days.fetch(a_roommate.id, 0) }.each do |a_roommate| %>
+    <% count = @counts_last_30_days.fetch(a_roommate.id, 0) %>
+    <% streak = @on_time_streaks.fetch(a_roommate.id, 0) %>
+
+    <a href="/household?who=<%= a_roommate.id %>#history" class="cm-score <%= "cm-score-selected" if @selected_roommate == a_roommate %>">
+      <%= avatar(a_roommate, "lg") %>
+
+      <span class="cm-score-body">
+        <span class="cm-score-name">
+          <%= a_roommate.name %><%= " (you)" if a_roommate.id == current_user.id %>
           <% if a_roommate.id == @the_household.leader_id %>👑<% end %>
-          <% if a_roommate.id == current_user.id %>
-            (you)
-          <% end %>
-          <% if a_roommate.away_now? %>
-            <span class="text-gray-500">· away until <%= a_roommate.away_until.strftime("%b %-d") %></span>
-          <% end %>
+          <% if count == most %>🏆<% end %>
+          <span><%= pluralize(count, "chore") %></span>
         </span>
 
-        <% if i_am_leader && a_roommate.id != current_user.id %>
-          <span class="cm-person-actions">
-          <form action="/make_leader/<%= a_roommate.id %>" method="post" data-turbo-confirm="Make <%= a_roommate.name %> the leader? You won't be able to accept or remove roommates anymore.">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+        <span class="cm-bar-track">
+          <span class="cm-bar-fill" style="width: <%= (count * 100.0 / most).round %>%"></span>
+        </span>
 
-            <button type="submit" class="btn-outline btn-sm">
-              Make leader
-            </button>
-          </form>
-
-          <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-
-            <button type="submit" class="btn-outline btn-sm text-red-600">
-              Remove
-            </button>
-          </form>
-          </span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
+        <span class="cm-chore-meta">
+          <span><%= streak > 0 ? "🔥 #{pluralize(streak, "turn")} on time" : "No streak yet" %></span>
+          <% if a_roommate.away_now? %>
+            <span>away until <%= a_roommate.away_until.strftime("%b %-d") %></span>
+          <% end %>
+        </span>
+      </span>
+    </a>
+  <% end %>
 </div>
+
+<div class="card" id="history">
+  <header class="flex items-center justify-between">
+    <h2><%= @selected_roommate.present? ? "Done by #{@selected_roommate.name}" : "Recently done" %></h2>
+
+    <% if @selected_roommate.present? %>
+      <a href="/household#history" class="text-sm">Show everyone</a>
+    <% end %>
+  </header>
+
+  <% if @list_of_completions.empty? %>
+    <p class="text-gray-500">Nothing yet.</p>
+  <% else %>
+    <%= render "shared/completions", completions: @list_of_completions %>
+  <% end %>
+</div>
+
+<div class="card">
+  <p>
+    👑 Leader: <strong><%= @the_household.leader&.name || "nobody yet" %></strong>
+    <% if i_am_leader %>
+      (you)
+    <% end %>
+  </p>
+
+  <p>
+    To invite a roommate, have them sign up and enter this code.
+    <% if i_am_leader %>
+      You'll then accept them here.
+    <% else %>
+      <%= @the_household.leader&.name || "The leader" %> will then accept them.
+    <% end %>
+  </p>
+
+  <p>
+    <span class="cm-invite-code"><%= @the_household.invite_code %></span>
+  </p>
+</div>
+
+<% if i_am_leader && @list_of_roommates.length > 1 %>
+  <div class="card">
+    <header>
+      <h2>Manage roommates</h2>
+    </header>
+
+    <ul>
+      <% @list_of_roommates.each do |a_roommate| %>
+        <% if a_roommate.id != current_user.id %>
+          <li class="cm-person">
+            <%= avatar(a_roommate) %>
+            <span class="cm-person-name"><%= a_roommate.name %></span>
+
+            <span class="cm-person-actions">
+            <form action="/make_leader/<%= a_roommate.id %>" method="post" data-turbo-confirm="Make <%= a_roommate.name %> the leader? You won't be able to accept or remove roommates anymore.">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+              <button type="submit" class="btn-outline btn-sm">
+                Make leader
+              </button>
+            </form>
+
+            <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+              <button type="submit" class="btn-outline btn-sm text-red-600">
+                Remove
+              </button>
+            </form>
+            </span>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
 
 <form action="/leave_household" method="post" data-turbo-confirm="Leave <%= @the_household.name %>?<%= " Leadership will pass to another roommate." if i_am_leader && @list_of_roommates.length > 1 %>">
   <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">

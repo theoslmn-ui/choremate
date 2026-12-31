@@ -1,0 +1,38 @@
+<div class="cm-narrow">
+<%= render "shared/back_to_settings" %>
+
+<div class="cm-page-title">
+  <div>
+    <h1>Your profile</h1>
+    <p>Your roommates see this</p>
+  </div>
+</div>
+
+<form action="/update_profile" method="post">
+  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+  <div class="card">
+    <% if @the_user.errors.any? %>
+      <p class="text-red-600"><%= @the_user.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <label for="name_field">Name</label>
+    <input type="text" id="name_field" name="name_param" value="<%= @the_user.name %>" autocomplete="name" required>
+  </div>
+
+  <div class="card">
+    <h2 id="avatar_heading">Pick an avatar</h2>
+
+    <div class="cm-avatars" role="radiogroup" aria-labelledby="avatar_heading">
+      <% [["", "Your first letter"], *User::AVATARS.to_a].each do |emoji, description| %>
+        <label title="<%= description %>">
+          <input type="radio" name="avatar_param" value="<%= emoji %>" aria-label="<%= description %>" <%= "checked" if @the_user.avatar.to_s == emoji %>>
+          <span class="cm-color-<%= current_user.id % 6 %> <%= "cm-avatar-emoji" if emoji.present? %>"><%= emoji.presence || current_user.name.first.upcase %></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <button type="submit">Save</button>
+</form>
+</div>

@@ -115,6 +115,24 @@ class Chore < ApplicationRecord
     return next_date
   end
 
+  # Every date this chore falls on from today to `last_day`, repeats included.
+  # A late chore counts as due today.
+  def due_dates(last_day)
+    if !self.scheduled? || self.next_due_on.blank?
+      return []
+    end
+
+    dates = [[self.next_due_on, Date.current].max]
+    a_date = self.next_due_date
+
+    while a_date <= last_day
+      dates.push(a_date)
+      a_date = self.one_repeat_after(a_date)
+    end
+
+    return dates.select { |date| date <= last_day }
+  end
+
   # Reminders, by email and phone notification. The send_reminders rake task asks these each time it runs.
 
   # Remind whoever's turn it is about chores that are coming up or overdue.
@@ -235,6 +253,12 @@ class Chore < ApplicationRecord
     completion.chore_id = self.id
     completion.user_id = user.id
     completion.completed_at = Time.current
+    completion.turn_user_id = self.current_assignee_id
+
+    if self.scheduled?
+      completion.due_on = self.next_due_on
+    end
+
     completion.save
 
     self.chore_steps.update_all({ :checked => false })

@@ -1,0 +1,24 @@
+<%# The next seven days, one under the other. %>
+<div class="cm-days">
+  <% @days.each do |a_day| %>
+    <% chores = @chores_by_day.fetch(a_day, []) %>
+
+    <section class="cm-day <%= "cm-day-today" if a_day == Date.current %>">
+      <div class="cm-day-badge">
+        <span><%= a_day.strftime("%a") %></span>
+        <strong><%= a_day.day %></strong>
+      </div>
+
+      <div class="cm-day-body">
+        <h2><%= day_name(a_day) %></h2>
+        <p><%= a_day.strftime("%B %-d") %> · <%= chores.any? ? pluralize(chores.length, "chore") : "Nothing planned" %></p>
+
+        <% if chores.any? %>
+          <div class="cm-group">
+            <%= render partial: "chore_templates/chore_link", collection: chores, as: :chore, locals: { day: a_day } %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>
