@@ -1,0 +1,40 @@
+<%# Shown on the Account page. notifications_controller.js unhides the part that fits this device. %>
+<%
+  this_phone = current_user.push_subscriptions.where({ :id => cookies.signed[:push_subscription_id] }).at(0)
+%>
+<div class="card" data-controller="notifications"
+     data-notifications-public-key-value="<%= ENV["VAPID_PUBLIC_KEY"] %>"
+     data-notifications-registered-value="<%= this_phone.present? %>">
+  <h3>ChoreMate on your phone</h3>
+
+  <div data-notifications-target="state" data-state="install" hidden>
+    <p>Add ChoreMate to your Home Screen to use it like an app and get notifications:</p>
+    <ol class="list-decimal pl-5">
+      <li>Open this page in Safari and tap the Share button.</li>
+      <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>Open ChoreMate from your Home Screen, sign in, and come back to Account to turn on notifications.</li>
+    </ol>
+  </div>
+
+  <div data-notifications-target="state" data-state="off" hidden>
+    <p>Get a notification when your chore is due, overdue, or flagged by a roommate.</p>
+    <button type="button" data-notifications-target="button" data-action="notifications#turnOn">Turn on notifications</button>
+  </div>
+
+  <div data-notifications-target="state" data-state="on" hidden>
+    <p>✅ Notifications are on for this device.</p>
+    <button type="button" class="btn-outline" data-notifications-target="button" data-action="notifications#turnOff">Turn off</button>
+  </div>
+
+  <div data-notifications-target="state" data-state="blocked" hidden>
+    <p>Notifications are blocked. To get them, allow ChoreMate in your phone's Settings, under Notifications.</p>
+  </div>
+
+  <div data-notifications-target="state" data-state="unsupported" hidden>
+    <p>This browser can't show notifications. On an iPhone, you need iOS 16.4 or later.</p>
+  </div>
+
+  <p class="text-red-600" role="alert" data-notifications-target="error" hidden>
+    That didn't work. Check your connection and try again.
+  </p>
+</div>

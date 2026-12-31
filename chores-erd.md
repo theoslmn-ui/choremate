@@ -14,6 +14,8 @@ erDiagram
     USER |o--o{ HOUSEHOLD : "leads (leader)"
     HOUSEHOLD |o--o{ USER : "join requests"
 
+    USER ||--o{ PUSH_SUBSCRIPTION : "gets notifications on"
+
     USER {
         int id PK
         string name
@@ -53,6 +55,13 @@ erDiagram
         int position "order in the checklist"
         string title "the step's text"
         boolean checked "ticked this time around"
+    }
+    PUSH_SUBSCRIPTION {
+        int id PK
+        int user_id FK
+        text endpoint "the phone's address at Apple, Google, etc."
+        string p256dh_key
+        string auth_key
     }
     COMPLETION {
         int id PK

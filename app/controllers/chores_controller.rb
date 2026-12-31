@@ -208,9 +208,10 @@ class ChoresController < ApplicationController
       the_chore.flagged_by_id = current_user.id
       the_chore.save
 
-      # Email whoever's turn it is, unless they flagged it themselves.
+      # Email and notify whoever's turn it is, unless they flagged it themselves.
       if the_chore.current_assignee.present? && the_chore.current_assignee_id != current_user.id
         ChoreMailer.flagged(the_chore).deliver_later
+        PushNotificationJob.perform_later(the_chore.current_assignee, "🚩 #{the_chore.name}", "#{current_user.name} flagged this. It's your turn.", "/chores/#{the_chore.id}")
       end
       redirect_to("/chores/#{the_chore.id}", { :notice => "Flagged! #{the_chore.current_assignee&.name || "Your household"} will see it at the top of their list." })
     end

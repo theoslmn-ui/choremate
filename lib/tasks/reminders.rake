@@ -1,4 +1,4 @@
-desc "Email whoever's turn it is about chores that are coming up or overdue"
+desc "Remind whoever's turn it is about chores that are coming up or overdue"
 task({ send_reminders: :environment }) do
   sent = Chore.send_reminders
 
@@ -6,5 +6,5 @@ task({ send_reminders: :environment }) do
     puts a_line
   end
 
-  puts "Sent #{sent.length} reminder #{sent.length == 1 ? "email" : "emails"}."
+  puts "Sent #{sent.length} #{sent.length == 1 ? "reminder" : "reminders"}."
 end

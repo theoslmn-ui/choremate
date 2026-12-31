@@ -16,6 +16,7 @@ Environment variables in production:
 | `DATABASE_URL` | you, once, when Render creates the Blueprint | Your Neon **direct** connection string (no `-pooler` in the hostname) |
 | `SECRET_KEY_BASE` | Render generates it | Signs cookies and sessions; no `config/master.key` is needed |
 | `ROLLBAR_ACCESS_TOKEN` | you, optional | Turns on error reporting to [Rollbar](https://rollbar.com); without it Rollbar stays silent |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | you, optional | Turn on phone notifications (see below); without them the app hides the option |
 | `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `DB_POOL`, `SOLID_QUEUE_IN_PUMA` | `render.yaml` | The single-process, 512 MB memory profile (see `config/puma.rb`) |
 | `SOLID_QUEUE_POLL_INTERVAL`, `SOLID_QUEUE_DISPATCH_INTERVAL`, `SOLID_CABLE_POLL_INTERVAL` | optional | Seconds between database polls in production (default 5, 5, 1); lower them only if you can afford the bandwidth |
 | `SOLID_CACHE_MAX_SIZE_MB` | optional | Cache budget inside the shared database (default 64) |
@@ -23,5 +24,15 @@ Environment variables in production:
 
 Add `healthCheckPath: /up` under the web service in `render.yaml` so Render waits for
 Rails to boot before sending visitors; the `/up` route is already in `config/routes.rb`.
+
+## ChoreMate on your phone
+
+On an iPhone (iOS 16.4 or later), open the site in Safari, tap Share, then **Add to Home Screen**.
+Open ChoreMate from the Home Screen, sign in, and turn on notifications on the Account page.
+
+Notifications need one pair of keys. Make them once with `npx web-push generate-vapid-keys`, then
+paste both into Render's Environment tab as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Keep the
+private key out of the code, and don't change the pair later: everyone would have to turn
+notifications on again.
 
 All files are covered by the MIT license, see [LICENSE.txt](LICENSE.txt).

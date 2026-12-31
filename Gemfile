@@ -56,4 +56,5 @@ end
 
 gem "devise", "~> 5.0"
 gem "resend" # Sends emails through Resend's web API in production
+gem "web-push" # Push notifications to phones that added ChoreMate to their Home Screen
 gem "simple_form" # Forms on the Devise pages (sign in, sign up, account); needed in production too
