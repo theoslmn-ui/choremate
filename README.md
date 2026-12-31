@@ -17,6 +17,7 @@ Environment variables in production:
 | `SECRET_KEY_BASE` | Render generates it | Signs cookies and sessions; no `config/master.key` is needed |
 | `ROLLBAR_ACCESS_TOKEN` | you, optional | Turns on error reporting to [Rollbar](https://rollbar.com); without it Rollbar stays silent |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | you, optional | Turn on phone notifications (see below); without them the app hides the option |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | you, optional | Turn on "Continue with Google" (see below); without them the button is hidden |
 | `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `DB_POOL`, `SOLID_QUEUE_IN_PUMA` | `render.yaml` | The single-process, 512 MB memory profile (see `config/puma.rb`) |
 | `SOLID_QUEUE_POLL_INTERVAL`, `SOLID_QUEUE_DISPATCH_INTERVAL`, `SOLID_CABLE_POLL_INTERVAL` | optional | Seconds between database polls in production (default 5, 5, 1); lower them only if you can afford the bandwidth |
 | `SOLID_CACHE_MAX_SIZE_MB` | optional | Cache budget inside the shared database (default 64) |
@@ -34,5 +35,17 @@ Notifications need one pair of keys. Make them once with `npx web-push generate-
 paste both into Render's Environment tab as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Keep the
 private key out of the code, and don't change the pair later: everyone would have to turn
 notifications on again.
+
+## Signing in with Google
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and set up its OAuth
+   consent screen (Google Auth Platform) for **External** users, with the app name and your email.
+2. Create an OAuth client of type **Web application** with this authorized redirect URI:
+   `https://YOUR-APP.onrender.com/users/auth/google_oauth2/callback`
+3. Paste its ID and secret into Render's Environment tab as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. Publish the consent screen. Until then, only the test users you list can sign in.
+
+Someone who already has a ChoreMate account signs in with their password once, then connects Google
+on the Account page.
 
 All files are covered by the MIT license, see [LICENSE.txt](LICENSE.txt).

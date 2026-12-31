@@ -21,6 +21,8 @@ erDiagram
         string name
         string email
         string password
+        string google_uid "null = Google not connected"
+        boolean password_set "false = signed up with Google, no password yet"
         int household_id FK "null = not in a household"
         int requested_household_id FK "asked to join, waiting for the leader"
         date away_from
