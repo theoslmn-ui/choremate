@@ -19,11 +19,12 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- The official Tailwind CSS browser build (Preflight + utility classes, compiled on the fly) -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3"></script>
+    <%# These two are our own copies (in vendor/assets), so nobody else can change what our pages load. %>
+    <%# The official Tailwind CSS browser build 4.3.5 (Preflight + utility classes, compiled on the fly) %>
+    <%= javascript_include_tag "tailwindcss-browser" %>
 
-    <!-- Our classless styles + named Tailwind components -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/firstdraft/tailwind.appdev.css@latest/tailwind.appdev.css">
+    <%# Our classless styles + named Tailwind components: firstdraft/tailwind.appdev.css 0.2.0 %>
+    <%= stylesheet_link_tag "tailwind.appdev" %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>

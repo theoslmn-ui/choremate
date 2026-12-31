@@ -4,7 +4,7 @@ require "webmock/rspec"
 describe "Reminders on phones" do
   let(:endpoint) { "https://web.push.apple.com/abc123" }
   let(:household) { Household.create!(name: "Maple") }
-  let(:bob) { User.create!(name: "Bob", email: "bob@example.com", password: "appdev", household: household) }
+  let(:bob) { User.create!(name: "Bob", email: "bob@example.com", password: "choremate-demo", household: household) }
   let!(:chore) do
     Chore.create!(household: household, name: "Dishes", schedule_type: "scheduled", period: "week", repeat_every: 1,
                   next_due_on: Date.current - 1, current_assignee: bob)

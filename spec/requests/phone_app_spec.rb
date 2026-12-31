@@ -7,8 +7,8 @@ describe "ChoreMate as a phone app", type: :request do
   let(:endpoint) { "https://web.push.apple.com/abc123" }
   let(:phone_params) { { endpoint_param: endpoint, p256dh_key_param: "key", auth_key_param: "auth" } }
   let(:household) { Household.create!(name: "Maple") }
-  let(:alice) { User.create!(name: "Alice", email: "alice@example.com", password: "appdev", household: household) }
-  let(:bob) { User.create!(name: "Bob", email: "bob@example.com", password: "appdev", household: household) }
+  let(:alice) { User.create!(name: "Alice", email: "alice@example.com", password: "choremate-demo", household: household) }
+  let(:bob) { User.create!(name: "Bob", email: "bob@example.com", password: "choremate-demo", household: household) }
 
   before do
     allow(ENV).to receive(:[]).and_call_original
@@ -69,7 +69,7 @@ describe "ChoreMate as a phone app", type: :request do
 
   it "forgets this phone when signing out, but not your other ones" do
     other = PushSubscription.create!(user: alice, endpoint: "#{endpoint}-other", p256dh_key: "k", auth_key: "a")
-    post "/users/sign_in", params: { user: { email: alice.email, password: "appdev" } }
+    post "/users/sign_in", params: { user: { email: alice.email, password: "choremate-demo" } }
     post "/insert_push_subscription", params: phone_params
     delete "/users/sign_out"
     expect(PushSubscription.all).to eq([other])
