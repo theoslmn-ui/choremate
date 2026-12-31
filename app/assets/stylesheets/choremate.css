@@ -582,3 +582,34 @@ body.appdev-styles form fieldset legend + * {
   margin: 1rem 0 0.5rem;
   color: var(--fd-gray-500);
 }
+
+/* ---------- Footer, and pages that are mostly text ---------- */
+
+.cm-footer {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.cm-footer a {
+  color: var(--fd-gray-500);
+}
+
+.cm-prose h2 {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+}
+
+/* Ordinary bullet lists here, not the ruled rows that cards give their lists */
+body.appdev-styles .card.cm-prose ul {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  border: 0;
+}
+
+body.appdev-styles .card.cm-prose li {
+  margin: 0 0 0.4rem;
+  padding: 0;
+  border: 0;
+}
