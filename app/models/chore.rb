@@ -70,7 +70,11 @@ class Chore < ApplicationRecord
   end
 
   # The choices the chore form offers, as [label, value] pairs for a dropdown.
-  REPEAT_CHOICES = [["Daily", "day"], ["Weekly", "week"], ["Monthly", "month"], ["Yearly", "year"], ["When needed (no schedule)", "as_needed"]]
+  REPEAT_CHOICES = [["Daily", "day"], ["Weekly", "week"], ["Monthly", "month"], ["Yearly", "year"], ["When needed", "as_needed"]]
+
+  # Common chores to start from on the add page, with how often they usually repeat.
+  SUGGESTIONS = [["Wash the dishes", "day"], ["Take out the trash", "week"], ["Clean the bathroom", "week"], ["Vacuum", "week"], ["Do the laundry", "week"], ["Restock paper towels", "as_needed"]]
+
   REMIND_BEFORE_CHOICES = [["On the day it's due", 0], ["1 day before", 1], ["2 days before", 2], ["1 week before", 7], ["Don't remind", nil]]
   OVERDUE_REMIND_CHOICES = [["Every day until it's done", 1], ["Every 2 days", 2], ["Once a week", 7], ["Don't remind", nil]]
 

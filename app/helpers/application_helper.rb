@@ -39,9 +39,9 @@ module ApplicationHelper
     end
   end
 
-  # A little picture for a chore, guessed from the words in its name. The first match wins.
-  def chore_emoji(chore)
-    pictures = {
+  # Words in a chore's name, and the picture each one gets.
+  def chore_pictures
+    return {
       /recycl/ => "♻️",
       /trash|garbage|rubbish|\bbins?\b/ => "🗑️",
       /restock|\bbuy\b|grocer|shopping/ => "🛒",
@@ -55,8 +55,11 @@ module ApplicationHelper
       /living|couch|sofa/ => "🛋️",
       /\bbed/ => "🛏️"
     }
+  end
 
-    _words, picture = pictures.find { |words, _picture| chore.name.downcase.match?(words) }
+  # A little picture for a chore, guessed from the words in its name. The first match wins.
+  def chore_emoji(chore)
+    _words, picture = chore_pictures.find { |words, _picture| chore.name.downcase.match?(words) }
 
     return picture || "✨"
   end

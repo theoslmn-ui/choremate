@@ -1,19 +1,9 @@
 <div class="cm-narrow">
-<nav aria-label="breadcrumb">
-  <ul>
-    <li><a href="/">Chores</a></li>
-    <li>Add a chore</li>
-  </ul>
-</nav>
+<a href="/" class="cm-back"><%= render "shared/icon", name: "chevron" %> Chores</a>
 
-<div class="card">
-  <header>
-    <h1>
-      Add a chore
-    </h1>
-  </header>
-
-  <%= render({ :partial => "chore_templates/form", :locals => { :chore => @the_chore, :form_action => "/insert_chore", :button_label => "Add chore" } }) %>
+<div class="cm-page-title">
+  <h1>Add a chore</h1>
 </div>
 
+<%= render({ :partial => "chore_templates/form", :locals => { :chore => @the_chore, :form_action => "/insert_chore", :button_label => "Add chore" } }) %>
 </div>
