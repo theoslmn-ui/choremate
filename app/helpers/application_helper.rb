@@ -57,8 +57,13 @@ module ApplicationHelper
     }
   end
 
-  # A little picture for a chore, guessed from the words in its name. The first match wins.
+  # A little picture for a chore: the icon someone picked, or one guessed from the words in
+  # its name. The first match wins.
   def chore_emoji(chore)
+    if chore.icon.present?
+      return chore.icon
+    end
+
     _words, picture = chore_pictures.find { |words, _picture| chore.name.downcase.match?(words) }
 
     return picture || "✨"
@@ -77,11 +82,11 @@ module ApplicationHelper
 
   # When a chore is due, e.g. "Due tomorrow", or how often if it has no date.
   def due_in_words(chore)
-    if !chore.scheduled? || chore.next_due_on.blank?
+    if chore.due_on.blank?
       return chore.frequency_in_words
     end
 
-    days = (chore.next_due_on - Date.current).to_i
+    days = (chore.due_on - Date.current).to_i
 
     if days < 0
       return "#{pluralize(-days, "day")} late"
@@ -90,14 +95,36 @@ module ApplicationHelper
     elsif days == 1
       return "Due tomorrow"
     else
-      return "Due #{chore.next_due_on.strftime("%a, %b %-d")}"
+      return "Due #{chore.due_on.strftime("%a, %b %-d")}"
+    end
+  end
+
+  # The same words, made to stand out when a chore is late, or due today.
+  def due_label(chore)
+    words = due_in_words(chore)
+
+    if chore.due_on.blank? || chore.due_on > Date.current
+      return tag.span(words)
+    elsif chore.due_on == Date.current
+      return tag.span(words, :class => "cm-pill cm-pill-today")
+    else
+      return tag.span(words, :class => "cm-pill cm-pill-late")
+    end
+  end
+
+  # Who said a "when needed" chore needs doing, e.g. "Bob says it needs doing".
+  def needed_in_words(chore)
+    if chore.needed_by_id == current_user.id
+      return "You said it needs doing"
+    else
+      return "#{chore.needed_by&.name || "Someone"} says it needs doing"
     end
   end
 
   # The short words on a chore's status pill.
   def status_label(chore)
     labels = {
-      "flagged" => "🚩 Flagged",
+      "flagged" => "🚩 Urgent",
       "overdue" => "Overdue",
       "today" => "Due today",
       "soon" => "Due soon",

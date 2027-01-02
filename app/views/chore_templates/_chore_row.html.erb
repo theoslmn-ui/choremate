@@ -16,11 +16,15 @@
         <span>Nobody's turn yet</span>
       <% end %>
 
-      <% if chore.flagged? %>
-        <span>🚩 <%= chore.flagged_by&.name || "Someone" %>, <%= time_ago_in_words(chore.flagged_at) %> ago</span>
-      <% else %>
-        <span><%= due_in_words(chore) %></span>
+      <% if chore.needed? %>
+        <span><%= needed_in_words(chore) %></span>
       <% end %>
+
+      <% if chore.flagged? %>
+        <span class="cm-pill cm-pill-flagged">🚩 Urgent</span>
+      <% end %>
+
+      <%= due_label(chore) %>
     </div>
   </div>
 

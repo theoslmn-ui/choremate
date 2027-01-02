@@ -3,6 +3,7 @@
 # Table name: households
 #
 #  id          :bigint           not null, primary key
+#  icon        :string
 #  invite_code :string
 #  name        :string
 #  created_at  :datetime         not null
@@ -10,7 +11,16 @@
 #  leader_id   :integer
 #
 class Household < ApplicationRecord
+  # The icons a leader can pick, with what each one shows. The first is the usual one.
+  ICONS = {
+    "🏠" => "House", "🏡" => "House with a garden", "🏢" => "Apartment building", "🏘️" => "Houses", "🏰" => "Castle", "⛺" => "Tent",
+    "🛋️" => "Couch", "🔑" => "Key", "🧹" => "Broom", "🍕" => "Pizza", "☕" => "Coffee", "🌻" => "Sunflower",
+    "🌵" => "Cactus", "🌈" => "Rainbow", "⭐" => "Star", "🔥" => "Fire", "🎮" => "Game controller", "🎸" => "Guitar",
+    "📚" => "Books", "🚀" => "Rocket", "🐶" => "Dog", "🐱" => "Cat", "🦊" => "Fox", "🦄" => "Unicorn"
+  }.freeze
+
   validates(:name, presence: true)
+  validates(:icon, inclusion: { in: ICONS.keys }, allow_nil: true)
   validates(:invite_code, presence: true, uniqueness: true)
 
   has_many(:users, class_name: "User", foreign_key: "household_id", dependent: :nullify)
@@ -26,6 +36,11 @@ class Household < ApplicationRecord
 
   # Every new household gets a short code that roommates type in to join.
   before_validation(:set_invite_code, { :on => :create })
+
+  # The icon to show: the one that was picked, or the usual house.
+  def picture
+    return self.icon.presence || ICONS.keys.first
+  end
 
   # Take `user` out of this household. Any chores that were their turn pass to
   # someone who's still here, and if they were the leader, the roommate who joined
@@ -88,7 +103,7 @@ class Household < ApplicationRecord
   # time, their streak stays as it was, and helping with a late one doesn't hurt the helper.
   def on_time_streaks
     past_turns = self.completions.where.not({ :due_on => nil }).order({ :completed_at => :desc, :id => :desc }).group_by(&:turn_user_id)
-    late_now = self.chores.select { |a_chore| a_chore.scheduled? && a_chore.next_due_on.present? && a_chore.next_due_on < Date.current }
+    late_now = self.chores.select { |a_chore| a_chore.due_on.present? && a_chore.due_on < Date.current }
     late_user_ids = late_now.map(&:current_assignee_id)
 
     streaks = {}

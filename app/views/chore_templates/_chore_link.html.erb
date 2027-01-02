@@ -17,8 +17,12 @@
           <span><%= chore.frequency_in_words %></span>
         <% end %>
 
-        <% if chore.scheduled? && (day.nil? || chore.next_due_on < Date.current) %>
-          <span><%= due_in_words(chore) %></span>
+        <% if chore.flagged? %>
+          <span class="cm-pill cm-pill-flagged">🚩 Urgent</span>
+        <% end %>
+
+        <% if chore.due_on.present? && (day.nil? || chore.due_on < Date.current) %>
+          <%= due_label(chore) %>
         <% end %>
       <% end %>
     </span>

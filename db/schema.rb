@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,10 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
     t.datetime "updated_at", null: false
     t.integer "remind_days_before", default: 1
     t.integer "overdue_remind_every_days", default: 1
+    t.string "icon"
+    t.integer "weekdays", default: [], null: false, array: true
+    t.datetime "needed_at"
+    t.integer "needed_by_id"
   end
 
   create_table "completions", force: :cascade do |t|
@@ -58,6 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "leader_id"
+    t.string "icon"
   end
 
   create_table "push_subscriptions", force: :cascade do |t|

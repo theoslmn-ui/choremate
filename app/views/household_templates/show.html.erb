@@ -1,10 +1,17 @@
 <% i_am_leader = @the_household.leader_id == current_user.id %>
 
 <div class="cm-page-title">
-  <div>
-    <h1><%= @the_household.name %></h1>
-    <p><%= pluralize(@list_of_roommates.length, "roommate") %></p>
+  <div class="cm-household">
+    <span class="cm-household-icon"><%= @the_household.picture %></span>
+    <div>
+      <h1><%= @the_household.name %></h1>
+      <p><%= pluralize(@list_of_roommates.length, "roommate") %></p>
+    </div>
   </div>
+
+  <% if i_am_leader %>
+    <a href="/household/edit" class="btn btn-outline btn-sm" aria-label="Edit the household's name and icon">Edit</a>
+  <% end %>
 </div>
 
 <% if i_am_leader && @list_of_join_requests.any? %>

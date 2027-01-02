@@ -1,6 +1,6 @@
 Hi <%= @person.name %>,
 
-<%= @chore.flagged_by&.name || "A roommate" %> flagged "<%= @chore.name %>". It's your turn, and it needs doing now.
+<%= @chore.flagged_by&.name || "A roommate" %> says this is urgent: "<%= @chore.name %>". It's your turn.
 <% if @chore.description.present? %>
 <%= @chore.description %>
 <% end %>

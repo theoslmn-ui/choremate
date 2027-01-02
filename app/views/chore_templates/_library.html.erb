@@ -1,0 +1,38 @@
+<%# Every chore in Chore::LIBRARY, to start a new one from. Opens over the page;
+    chore_form_controller.js opens it, searches it, and fills in the form. %>
+<% names_we_have = current_user.household.chores.pluck(:name).map(&:downcase) %>
+
+<dialog class="cm-library" aria-labelledby="library_heading" data-chore-form-target="library">
+  <div class="cm-library-top">
+    <div class="flex items-center justify-between">
+      <h2 id="library_heading">Chore library</h2>
+      <button type="button" class="btn-outline btn-sm" data-action="chore-form#closeLibrary">Close</button>
+    </div>
+
+    <input type="search" placeholder="Search chores" aria-label="Search chores" autocomplete="off" data-chore-form-target="search" data-action="input->chore-form#searchLibrary">
+  </div>
+
+  <% Chore::LIBRARY.each do |category, chores| %>
+    <section data-chore-form-target="category">
+      <h3><%= category %></h3>
+
+      <div class="cm-group">
+        <% chores.each do |name, icon, repeat, every| %>
+          <button type="button" class="cm-row" data-action="chore-form#suggest" data-name="<%= name %>" data-icon="<%= icon %>" data-repeat="<%= repeat %>" data-every="<%= every %>">
+            <span class="cm-tile-icon"><%= icon %></span>
+            <span class="cm-chore-body"><%= name %></span>
+            <span class="cm-row-value">
+              <% if names_we_have.include?(name.downcase) %>
+                ✓ Added
+              <% else %>
+                <%= Chore.new({ :schedule_type => (repeat == "as_needed" ? "as_needed" : "scheduled"), :period => repeat, :repeat_every => every }).frequency_in_words %>
+              <% end %>
+            </span>
+          </button>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <p class="text-gray-500" data-chore-form-target="noResults" hidden>Nothing like that here. Close this and type your own.</p>
+</dialog>
