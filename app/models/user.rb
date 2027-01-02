@@ -40,7 +40,8 @@ class User < ApplicationRecord
          :omniauthable, omniauth_providers: [:google_oauth2]
 
   validates(:name, presence: true)
-  validates(:avatar, inclusion: { in: AVATARS.keys }, allow_nil: true)
+  # nil = hasn't picked yet, "" = picked their first letter.
+  validates(:avatar, inclusion: { in: AVATARS.keys }, allow_blank: true)
   validate(:away_dates_make_sense)
 
   belongs_to(:household, class_name: "Household", foreign_key: "household_id", optional: true)
