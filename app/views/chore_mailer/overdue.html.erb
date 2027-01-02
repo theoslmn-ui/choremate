@@ -1,7 +1,7 @@
 <p>Hi <%= @person.name %>,</p>
 
 <p>
-  <strong><%= @chore.name %></strong> was due <%= @chore.next_due_on.strftime("%A, %B %-d") %>,
+  <strong><%= @chore.name %></strong> was due <%= @chore.due_on.strftime("%A, %B %-d") %>,
   <%= @days_late %> <%= @days_late == 1 ? "day" : "days" %> ago, and it's still your turn.
 </p>
 

@@ -26,6 +26,8 @@ Rails.application.routes.draw do
   post("/flag_chore/:path_id", { :controller => "chores", :action => "flag" })
 
   # Tick or untick one step of a chore's checklist.
+  post("/need_chore/:path_id", { :controller => "chores", :action => "need" })
+
   post("/toggle_chore_step/:path_id", { :controller => "chore_steps", :action => "toggle" })
 
   #------------------------------
@@ -40,6 +42,8 @@ Rails.application.routes.draw do
   post("/send_reminders", { :controller => "reminders", :action => "create" })
 
   get("/household", { :controller => "households", :action => "show" })
+  get("/household/edit", { :controller => "households", :action => "edit" })
+  post("/modify_household", { :controller => "households", :action => "update" })
   post("/insert_household", { :controller => "households", :action => "create" })
   post("/leave_household", { :controller => "households", :action => "leave" })
 

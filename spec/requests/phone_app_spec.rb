@@ -87,9 +87,16 @@ describe "ChoreMate as a phone app", type: :request do
   end
 
   it "notifies whoever's turn it is when someone else flags a chore" do
-    chore = Chore.create!(household: household, name: "Dishes", schedule_type: "as_needed", current_assignee: bob)
+    chore = Chore.create!(household: household, name: "Dishes", schedule_type: "scheduled", period: "day", repeat_every: 1, next_due_on: Date.current, current_assignee: bob)
     sign_in alice
     expect { post "/flag_chore/#{chore.id}" }
-      .to have_enqueued_job(PushNotificationJob).with(bob, "🚩 Dishes", "Alice flagged this. It's your turn.", "/chores/#{chore.id}")
+      .to have_enqueued_job(PushNotificationJob).with(bob, "🚩 Dishes", "Alice says this is urgent. It's your turn.", "/chores/#{chore.id}")
+  end
+
+  it "notifies them in other words when a 'when needed' chore needs doing" do
+    chore = Chore.create!(household: household, name: "Paper towels", schedule_type: "as_needed", current_assignee: bob)
+    sign_in alice
+    expect { post "/need_chore/#{chore.id}" }
+      .to have_enqueued_job(PushNotificationJob).with(bob, "Paper towels", "Alice says this needs doing. It's your turn, and it's due today.", "/chores/#{chore.id}")
   end
 end

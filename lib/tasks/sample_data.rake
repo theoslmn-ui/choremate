@@ -87,7 +87,7 @@ task({ sample_data: :environment }) do
 
   # Chores
   # Written by hand so every case shows up on the home page:
-  # overdue, due today, due soon, later, flagged, and as-needed but not flagged.
+  # overdue, due today, due soon, later, urgent, and when needed (both needed and not).
 
   chores = [
     {
@@ -118,7 +118,7 @@ task({ sample_data: :environment }) do
     },
     {
       household: maple, name: "Take out the trash", schedule_type: "as_needed",
-      assignee: carol, flagged_by: bob, flagged_at: 3.hours.ago,
+      assignee: carol, needed_by: bob, flagged_by: bob,
       description: "Bins go out to the alley. Put a new bag in.",
       steps: ["Tie up the bag", "Take it to the alley bin", "Put in a new bag"]
     },
@@ -158,7 +158,11 @@ task({ sample_data: :environment }) do
     chore.current_assignee_id = details.fetch(:assignee).id
     if details[:flagged_by].present?
       chore.flagged_by_id = details.fetch(:flagged_by).id
-      chore.flagged_at = details.fetch(:flagged_at)
+      chore.flagged_at = 2.hours.ago
+    end
+    if details[:needed_by].present?
+      chore.needed_by_id = details.fetch(:needed_by).id
+      chore.needed_at = 3.hours.ago
     end
     chore.save
 

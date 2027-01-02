@@ -1,8 +1,8 @@
 <p>Hi <%= @person.name %>,</p>
 
 <p>
-  <%= @chore.flagged_by&.name || "A roommate" %> flagged <strong><%= @chore.name %></strong>.
-  It's your turn, and it needs doing now.
+  <%= @chore.flagged_by&.name || "A roommate" %> says this is urgent: <strong><%= @chore.name %></strong>.
+  It's your turn.
 </p>
 
 <% if @chore.description.present? %>

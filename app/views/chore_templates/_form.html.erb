@@ -13,6 +13,8 @@
 
   repeat_every = chore.repeat_every || 1
   has_due_date = chore.persisted? && chore.next_due_on.present?
+  first_due = chore.next_due_on || Date.current
+  weekdays = chore.weekdays.presence || [first_due.wday]
   steps = chore.persisted? ? chore.chore_steps.order({ :position => :asc }).map(&:title) : []
 %>
 
@@ -22,25 +24,41 @@
   </div>
 <% end %>
 
-<form action="<%= form_action %>" method="post" class="cm-chore-form"
-      data-controller="chore-form" data-action="input->chore-form#refresh"
-      data-chore-form-pictures-value="<%= chore_pictures.map { |words, picture| [words.source, picture] }.to_json %>"
-      data-chore-form-next-due-value="<%= chore.next_due_on.iso8601 if has_due_date %>">
+<div class="cm-chore-form-area" data-controller="chore-form"
+     data-chore-form-pictures-value="<%= chore_pictures.map { |words, picture| [words.source, picture] }.to_json %>"
+     data-chore-form-today-value="<%= Date.current.iso8601 %>"
+     data-chore-form-next-due-value="<%= chore.next_due_on.iso8601 if has_due_date %>">
+<form action="<%= form_action %>" method="post" class="cm-chore-form" data-action="input->chore-form#refresh">
   <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
   <div class="card">
     <label for="name_field" class="cm-form-title">What's the chore?</label>
 
     <div class="cm-name-row">
-      <span class="cm-name-picture" aria-hidden="true" data-chore-form-target="picture"><%= chore.name.present? ? chore_emoji(chore) : "✨" %></span>
+      <button type="button" class="cm-name-picture" aria-label="Pick an icon" aria-expanded="false" aria-controls="icons"
+              data-chore-form-target="iconButton" data-action="chore-form#toggleIcons">
+        <span data-chore-form-target="picture"><%= chore.name.present? || chore.icon.present? ? chore_emoji(chore) : "✨" %></span>
+      </button>
+
       <input type="text" id="name_field" name="name_param" value="<%= chore.name %>" placeholder="Clean the bathroom" autocomplete="off" required data-chore-form-target="name">
+    </div>
+
+    <div id="icons" class="cm-avatars cm-icons" role="radiogroup" aria-label="Icon" data-chore-form-target="icons" data-action="click->chore-form#iconPicked" hidden>
+      <% [["", "Auto: picked from the name"], *Chore::ICONS.to_a].each do |icon, description| %>
+        <label title="<%= description %>">
+          <input type="radio" name="icon_param" value="<%= icon %>" aria-label="<%= description %>" <%= "checked" if chore.icon.to_s == icon %>>
+          <span><%= icon.presence || "Auto" %></span>
+        </label>
+      <% end %>
     </div>
 
     <% if !chore.persisted? %>
       <div class="cm-chips" role="group" aria-label="Suggestions">
-        <% Chore::SUGGESTIONS.each do |name, repeat| %>
-          <button type="button" class="btn-outline btn-sm" data-action="chore-form#suggest" data-name="<%= name %>" data-repeat="<%= repeat %>"><%= name %></button>
+        <% Chore::LIBRARY.values.flatten(1).select { |name, *| Chore::SUGGESTIONS.include?(name) }.each do |name, icon, repeat, every| %>
+          <button type="button" class="btn-outline btn-sm" data-action="chore-form#suggest" data-name="<%= name %>" data-icon="<%= icon %>" data-repeat="<%= repeat %>" data-every="<%= every %>"><%= name %></button>
         <% end %>
+
+        <button type="button" class="btn-outline btn-sm cm-browse" aria-haspopup="dialog" data-action="chore-form#openLibrary">Browse all chores</button>
       </div>
     <% end %>
   </div>
@@ -57,7 +75,7 @@
       <% end %>
     </div>
 
-    <p class="cm-hint cm-only-when-needed">No due date. Anyone can flag it when it needs doing, like "we're out of paper towels".</p>
+    <p class="cm-hint cm-only-when-needed">No due date until someone says it needs doing, like when you're out of paper towels. Then it's due that day.</p>
 
     <div class="cm-only-repeating">
       <div class="cm-form-line">
@@ -72,11 +90,20 @@
         <span data-chore-form-target="unit"><%= (selected_repeat == "as_needed" ? "week" : selected_repeat).pluralize(repeat_every) %></span>
       </div>
 
+      <div class="cm-choices cm-weekdays" role="group" aria-label="Days of the week">
+        <% Date::DAYNAMES.each_with_index do |day, number| %>
+          <label title="<%= day %>">
+            <input type="checkbox" name="weekdays_param[]" value="<%= number %>" aria-label="<%= day %>" <%= "checked" if weekdays.include?(number) %> data-chore-form-target="weekday">
+            <span><%= day.first(2) %></span>
+          </label>
+        <% end %>
+      </div>
+
       <% if !has_due_date %>
         <div class="cm-form-line">
           <label for="next_due_on_field">First due</label>
 
-          <input type="date" id="next_due_on_field" name="next_due_on_param" value="<%= (chore.next_due_on || Date.current).iso8601 %>" data-chore-form-target="date">
+          <input type="date" id="next_due_on_field" name="next_due_on_param" value="<%= first_due.iso8601 %>" data-chore-form-target="date" data-action="input->chore-form#dateChanged">
 
           <span class="cm-chips">
             <button type="button" class="btn-outline btn-sm" data-action="chore-form#pickDate" data-date="<%= Date.current.iso8601 %>">Today</button>
@@ -112,7 +139,7 @@
   <details class="card cm-more" <%= "open" if chore.description.present? || steps.any? %>>
     <summary>
       <span class="cm-form-title">More options</span>
-      <span class="cm-hint">Notes, checklist<span class="cm-only-repeating">, reminders</span></span>
+      <span class="cm-hint">Notes, checklist, reminders</span>
       <%= render "shared/icon", name: "chevron" %>
     </summary>
 
@@ -127,9 +154,9 @@
       <small class="cm-hint" id="steps_hint">One step per line</small>
     </div>
 
-    <div class="cm-only-repeating">
+    <div>
       <div class="grid gap-x-4 sm:grid-cols-2">
-        <div>
+        <div class="cm-only-repeating">
           <label for="remind_days_before_field">Remind whoever's turn it is</label>
 
           <select id="remind_days_before_field" name="remind_days_before_param">
@@ -158,3 +185,7 @@
     <%= button_label %>
   </button>
 </form>
+
+<%# Outside the form, so its search box isn't part of it. %>
+<%= render "chore_templates/library" if !chore.persisted? %>
+</div>

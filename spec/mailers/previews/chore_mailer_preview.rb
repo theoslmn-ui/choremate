@@ -5,6 +5,10 @@ class ChoreMailerPreview < ActionMailer::Preview
     ChoreMailer.flagged(Chore.where.not({ :flagged_at => nil }).first || Chore.first)
   end
 
+  def needs_doing
+    ChoreMailer.needs_doing(Chore.where.not({ :needed_at => nil }).first || Chore.first)
+  end
+
   def due_soon
     ChoreMailer.due_soon(Chore.where({ :schedule_type => "scheduled" }).where({ :next_due_on => Date.current.. }).order(:next_due_on).first)
   end

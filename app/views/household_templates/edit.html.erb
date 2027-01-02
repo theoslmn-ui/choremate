@@ -1,0 +1,43 @@
+<div class="cm-narrow">
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/household">Household</a></li>
+    <li>Name and icon</li>
+  </ul>
+</nav>
+
+<div class="cm-page-title">
+  <div>
+    <h1>Name and icon</h1>
+    <p>Everyone in the household sees these</p>
+  </div>
+</div>
+
+<form action="/modify_household" method="post">
+  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+  <div class="card">
+    <% if @the_household.errors.any? %>
+      <p class="text-red-600"><%= @the_household.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <label for="name_field">Household name</label>
+    <input type="text" id="name_field" name="name_param" value="<%= @the_household.name %>" autocomplete="off" maxlength="50" required>
+  </div>
+
+  <div class="card">
+    <h2 id="icon_heading">Pick an icon</h2>
+
+    <div class="cm-avatars cm-household-icons" role="radiogroup" aria-labelledby="icon_heading">
+      <% Household::ICONS.each do |icon, description| %>
+        <label title="<%= description %>">
+          <input type="radio" name="icon_param" value="<%= icon %>" aria-label="<%= description %>" <%= "checked" if @the_household.picture == icon %>>
+          <span><%= icon %></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <button type="submit">Save</button>
+</form>
+</div>

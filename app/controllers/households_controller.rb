@@ -54,6 +54,33 @@ class HouseholdsController < ApplicationController
     end
   end
 
+  # Leader only: change the household's name and icon.
+  def edit
+    @the_household = leader_household
+    if @the_household.nil?
+      return
+    end
+
+    render({ :template => "household_templates/edit" })
+  end
+
+  def update
+    @the_household = leader_household
+    if @the_household.nil?
+      return
+    end
+
+    @the_household.name = params.fetch("name_param", "").strip
+    @the_household.icon = params.fetch("icon_param", "").presence
+
+    if @the_household.valid?
+      @the_household.save
+      redirect_to("/household", { :notice => "Changes saved." })
+    else
+      render({ :template => "household_templates/edit", :status => :unprocessable_entity })
+    end
+  end
+
   # Ask to join a household with its invite code. Its leader has to accept.
   def request_to_join
     if current_user.household.present?

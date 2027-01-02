@@ -1,4 +1,10 @@
-<p class="cm-eyebrow"><%= @the_household.name %> · <%= Date.current.strftime("%a, %b %-d") %></p>
+<a href="/household" class="cm-household">
+  <span class="cm-household-icon"><%= @the_household.picture %></span>
+  <span>
+    <strong><%= @the_household.name %></strong>
+    <small><%= Date.current.strftime("%A, %B %-d") %></small>
+  </span>
+</a>
 
 <div class="cm-page-title">
   <div>

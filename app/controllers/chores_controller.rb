@@ -12,7 +12,7 @@ class ChoresController < ApplicationController
 
     # Group them by urgency, most urgent first. A group with no chores is left out.
     sections = [
-      ["flagged", "🚩 Flagged"],
+      ["flagged", "🚩 Urgent"],
       ["overdue", "Overdue"],
       ["today", "Due today"],
       ["soon", "Due soon"],
@@ -87,6 +87,7 @@ class ChoresController < ApplicationController
     # The first due date is only asked for when the chore is created.
     if @the_chore.scheduled?
       @the_chore.next_due_on = params.fetch("next_due_on_param", "").presence
+      @the_chore.next_due_on = @the_chore.first_weekday_from(@the_chore.next_due_on)
     end
 
     if @the_chore.valid?
@@ -119,12 +120,17 @@ class ChoresController < ApplicationController
       return
     end
 
+    old_weekdays = weekdays_of(@the_chore)
     copy_form_into(@the_chore)
 
     # The next due date can't be edited. It's only set here when a chore that had no
-    # schedule ("when needed") is changed to repeat, so it needs a first date.
+    # schedule ("when needed") is changed to repeat, so it needs a first date, or when
+    # it has to move to a different day of the week.
     if @the_chore.scheduled? && @the_chore.next_due_on.blank?
       @the_chore.next_due_on = params.fetch("next_due_on_param", "").presence
+      @the_chore.next_due_on = @the_chore.first_weekday_from(@the_chore.next_due_on)
+    elsif weekdays_of(@the_chore) != old_weekdays
+      @the_chore.move_to_weekdays
     end
 
     if @the_chore.valid?
@@ -177,6 +183,43 @@ class ChoresController < ApplicationController
     redirect_to("/", { :notice => "Nice! #{the_chore.name} is done. Next up: #{next_up}." })
   end
 
+  # Say a "when needed" chore needs doing, which makes it due today, or take that back.
+  def need
+    the_id = params.fetch("path_id")
+    the_chore = my_household_chores.where({ :id => the_id }).at(0)
+
+    if the_chore.nil?
+      redirect_to("/", { :alert => "That chore isn't in your household." })
+      return
+    end
+
+    if the_chore.scheduled?
+      redirect_to("/chores/#{the_chore.id}", { :alert => "That chore already has a due date." })
+      return
+    end
+
+    if the_chore.needed?
+      the_chore.needed_at = nil
+      the_chore.needed_by_id = nil
+      the_chore.flagged_at = nil
+      the_chore.flagged_by_id = nil
+      the_chore.overdue_reminded_at = nil
+      the_chore.save
+      redirect_to("/chores/#{the_chore.id}", { :notice => "OK, it doesn't need doing yet." })
+    else
+      the_chore.needed_at = Time.current
+      the_chore.needed_by_id = current_user.id
+      the_chore.save
+
+      if tell_assignee?(the_chore)
+        ChoreMailer.needs_doing(the_chore).deliver_later
+        PushNotificationJob.perform_later(the_chore.current_assignee, the_chore.name, "#{current_user.name} says this needs doing. It's your turn, and it's due today.", "/chores/#{the_chore.id}")
+      end
+      redirect_to("/chores/#{the_chore.id}", { :notice => "Got it! #{the_chore.name} is due today." })
+    end
+  end
+
+  # Flag a chore as urgent, or remove the flag.
   def flag
     the_id = params.fetch("path_id")
     the_chore = my_household_chores.where({ :id => the_id }).at(0)
@@ -191,32 +234,52 @@ class ChoresController < ApplicationController
       the_chore.flagged_by_id = nil
       the_chore.save
       redirect_to("/chores/#{the_chore.id}", { :notice => "Flag removed." })
+    elsif the_chore.due_on.blank?
+      redirect_to("/chores/#{the_chore.id}", { :alert => "It isn't due. Say it needs doing first." })
     else
       the_chore.flagged_at = Time.current
       the_chore.flagged_by_id = current_user.id
       the_chore.save
 
-      # Email and notify whoever's turn it is, unless they flagged it themselves
-      # or it's a dummy's turn.
-      if the_chore.current_assignee.present? && !the_chore.current_assignee.dummy? && the_chore.current_assignee_id != current_user.id
+      if tell_assignee?(the_chore)
         ChoreMailer.flagged(the_chore).deliver_later
-        PushNotificationJob.perform_later(the_chore.current_assignee, "🚩 #{the_chore.name}", "#{current_user.name} flagged this. It's your turn.", "/chores/#{the_chore.id}")
+        PushNotificationJob.perform_later(the_chore.current_assignee, "🚩 #{the_chore.name}", "#{current_user.name} says this is urgent. It's your turn.", "/chores/#{the_chore.id}")
       end
-      redirect_to("/chores/#{the_chore.id}", { :notice => "Flagged! #{the_chore.current_assignee&.name || "Your household"} will see it at the top of their list." })
+      redirect_to("/chores/#{the_chore.id}", { :notice => "Flagged as urgent. It's at the top of everyone's list." })
     end
   end
 
   private
+
+  # Email and notify whoever's turn it is? Not if that's me, or a dummy.
+  def tell_assignee?(the_chore)
+    the_person = the_chore.current_assignee
+
+    return the_person.present? && !the_person.dummy? && the_person.id != current_user.id
+  end
 
   # The chores in the signed-in user's household (none if they have no household yet).
   def my_household_chores
     return Chore.where({ :household_id => current_user.household_id })
   end
 
+  # The days of the week a chore falls on. Weekly chores from before people could choose
+  # days have none saved, so that's the day they're due.
+  def weekdays_of(the_chore)
+    if the_chore.period == "week" && the_chore.weekdays.empty? && the_chore.next_due_on.present?
+      return [the_chore.next_due_on.wday]
+    else
+      return the_chore.weekdays
+    end
+  end
+
   # Copy the add/edit form's fields onto a chore (everything except the due date).
   def copy_form_into(the_chore)
     the_chore.name = params.fetch("name_param", "").strip
     the_chore.description = params.fetch("description_param", "").strip
+
+    # "Auto" comes through as an empty value, which we store as blank.
+    the_chore.icon = params.fetch("icon_param", "").presence
 
     repeats = params.fetch("repeats_param", "week")
 
@@ -229,6 +292,22 @@ class ChoresController < ApplicationController
       the_chore.schedule_type = "scheduled"
       the_chore.period = repeats
       the_chore.repeat_every = params.fetch("repeat_every_param", "1").presence || 1
+    end
+
+    # "Needs doing" is only for "when needed" chores, and one that isn't due can't be urgent.
+    if the_chore.scheduled?
+      the_chore.needed_at = nil
+      the_chore.needed_by_id = nil
+    elsif !the_chore.needed?
+      the_chore.flagged_at = nil
+      the_chore.flagged_by_id = nil
+    end
+
+    # Only weekly chores fall on chosen days. Anything that isn't a day (0 to 6) is ignored.
+    the_chore.weekdays = []
+
+    if repeats == "week"
+      the_chore.weekdays = (0..6).select { |a_day| Array(params["weekdays_param"]).include?(a_day.to_s) }
     end
 
     # Only roommates in my household can be picked.
