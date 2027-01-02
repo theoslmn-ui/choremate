@@ -85,9 +85,6 @@
 
         <span class="cm-chore-meta">
           <span><%= streak > 0 ? "🔥 #{pluralize(streak, "turn")} on time" : "No streak yet" %></span>
-          <% if a_roommate.dummy? %>
-            <span>dummy</span>
-          <% end %>
           <% if a_roommate.away_now? %>
             <span>away until <%= a_roommate.away_until.strftime("%b %-d") %></span>
           <% end %>
