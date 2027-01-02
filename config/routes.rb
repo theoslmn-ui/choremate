@@ -50,6 +50,7 @@ Rails.application.routes.draw do
   # Leader only
   post("/accept_join_request/:path_id", { :controller => "households", :action => "accept_request" })
   post("/decline_join_request/:path_id", { :controller => "households", :action => "decline_request" })
+  post("/insert_dummy_roommate", { :controller => "households", :action => "create_dummy" })
   post("/remove_roommate/:path_id", { :controller => "households", :action => "remove_roommate" })
   post("/make_leader/:path_id", { :controller => "households", :action => "make_leader" })
 

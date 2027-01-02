@@ -142,8 +142,8 @@ class Chore < ApplicationRecord
     sent = []
 
     Chore.where({ :schedule_type => "scheduled" }).includes(:current_assignee).find_each do |a_chore|
-      # Nobody to remind, or they're away (the rotation will have passed it on).
-      if a_chore.current_assignee.nil? || a_chore.current_assignee.away_now?
+      # Nobody to remind, a dummy, or they're away (the rotation will have passed it on).
+      if a_chore.current_assignee.nil? || a_chore.current_assignee.dummy? || a_chore.current_assignee.away_now?
         next
       end
 

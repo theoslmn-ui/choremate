@@ -85,6 +85,17 @@
       </button>
     </form>
 
+    <% if @the_chore.current_assignee&.dummy? %>
+      <form action="/complete_chore/<%= @the_chore.id %>" method="post">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+        <input type="hidden" name="for_dummy_param" value="yes">
+
+        <button type="submit" class="btn-outline btn-lg">
+          ✓ Done by <%= @the_chore.current_assignee.name %>
+        </button>
+      </form>
+    <% end %>
+
     <form action="/flag_chore/<%= @the_chore.id %>" method="post">
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 

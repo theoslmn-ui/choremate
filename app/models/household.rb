@@ -29,7 +29,7 @@ class Household < ApplicationRecord
 
   # Take `user` out of this household. Any chores that were their turn pass to
   # someone who's still here, and if they were the leader, the roommate who joined
-  # earliest becomes leader.
+  # earliest becomes leader. Dummies can't lead, and go when the last real person does.
   def remove_member(user)
     user.household_id = nil
     user.save
@@ -40,8 +40,15 @@ class Household < ApplicationRecord
     end
 
     if self.leader_id == user.id
-      self.leader_id = self.users.order({ :id => :asc }).first&.id
+      self.leader_id = self.users.where({ :dummy => false }).order({ :id => :asc }).first&.id
       self.save
+    end
+
+    if !user.dummy? && self.users.where({ :dummy => false }).none?
+      self.users.where({ :dummy => true }).each do |a_dummy|
+        a_dummy.update_columns({ :household_id => nil })
+        a_dummy.destroy
+      end
     end
   end
 
