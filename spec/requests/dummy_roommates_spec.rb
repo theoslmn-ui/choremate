@@ -22,7 +22,12 @@ describe "Dummy roommates", type: :request do
     6.times { post "/insert_dummy_roommate" }
     dummies = household.users.where(dummy: true)
     expect(dummies.count).to eq(5)
-    expect(dummies.pluck(:name).uniq.length).to eq(5)
+    expect(dummies.order(:id).pluck(:name)).to eq(["Dummy 1", "Dummy 2", "Dummy 3", "Dummy 4", "Dummy 5"])
+
+    # A new one takes the number that's free.
+    dummies.find_by(name: "Dummy 2").destroy
+    post "/insert_dummy_roommate"
+    expect(dummies.order(:id).last.name).to eq("Dummy 2")
 
     get "/household"
     expect(response).to have_http_status(:ok)

@@ -34,8 +34,7 @@ class User < ApplicationRecord
     "🐢" => "Turtle", "🦄" => "Unicorn", "🐝" => "Bee", "🦋" => "Butterfly", "🐳" => "Whale"
   }.freeze
 
-  # Names for generated dummy roommates, and how many a household can have.
-  DUMMY_NAMES = ["Alex", "Sam", "Jordan", "Riley", "Casey", "Morgan", "Jamie", "Taylor", "Quinn", "Avery"].freeze
+  # How many generated dummy roommates a household can have.
   MOST_DUMMIES = 5
 
   # Include default devise modules. Others available are:
@@ -102,10 +101,11 @@ class User < ApplicationRecord
     return the_user
   end
 
-  # A made-up roommate, to try things out with. The email address can't exist (".invalid" is
+  # A made-up roommate, to try things out with, called "Dummy 1", "Dummy 2"... The email address can't exist (".invalid" is
   # reserved for that) and nobody knows the password.
   def self.create_dummy(household)
-    names_left = DUMMY_NAMES - household.users.pluck(:name)
+    names = (1..MOST_DUMMIES).map { |number| "Dummy #{number}" }
+    names_left = names - household.users.pluck(:name)
 
     the_user = User.new
     the_user.dummy = true
