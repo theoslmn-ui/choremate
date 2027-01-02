@@ -50,7 +50,14 @@
           <ul>
             <% if current_user.present? %>
               <li>
-                <a href="/settings/profile" class="cm-me" title="Your profile" aria-label="Your profile">
+                <%# Straight to picking an avatar the first time, then to Settings. %>
+                <% if current_user.avatar.nil? %>
+                  <% me_path, me_label = "/settings/profile", "Your profile" %>
+                <% else %>
+                  <% me_path, me_label = "/settings", "Settings" %>
+                <% end %>
+
+                <a href="<%= me_path %>" class="cm-me" title="<%= me_label %>" aria-label="<%= me_label %>">
                   <%= avatar(current_user) %>
                 </a>
               </li>

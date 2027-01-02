@@ -15,7 +15,7 @@ class SettingsController < ApplicationController
     # A separate copy, so the top of the page keeps the old name if the new one isn't allowed.
     @the_user = User.find(current_user.id)
     @the_user.name = params.fetch("name_param", "").strip
-    @the_user.avatar = params.fetch("avatar_param", "").presence
+    @the_user.avatar = params.fetch("avatar_param", "").strip
 
     if @the_user.save
       redirect_to("/settings", { :notice => "Profile saved." })

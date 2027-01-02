@@ -29,7 +29,22 @@ describe "Settings", type: :request do
     expect(response.body).to include("🦊")
 
     post "/update_profile", params: { name_param: "Ali", avatar_param: "" }
-    expect(alice.reload.avatar).to be_nil
+    expect(alice.reload.avatar).to eq("")
+  end
+
+  it "opens the profile from the circle until an avatar is picked, then Settings" do
+    circle = ->(path) { /<a href="#{path}" class="cm-me"/ }
+
+    sign_in alice
+    get "/"
+    expect(response.body).to match(circle.call("/settings/profile"))
+
+    # The first letter counts as a pick too.
+    ["", "🦊"].each do |avatar|
+      post "/update_profile", params: { name_param: "Alice", avatar_param: avatar }
+      get "/"
+      expect(response.body).to match(circle.call("/settings"))
+    end
   end
 
   it "refuses a blank name or an avatar that isn't on the list" do
