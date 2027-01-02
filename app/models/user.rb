@@ -6,6 +6,7 @@
 #  avatar                 :string
 #  away_from              :date
 #  away_until             :date
+#  dummy                  :boolean          default(FALSE), not null
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
 #  google_uid             :string
@@ -32,6 +33,10 @@ class User < ApplicationRecord
     "🦁" => "Lion", "🐸" => "Frog", "🐙" => "Octopus", "🦉" => "Owl", "🐧" => "Penguin",
     "🐢" => "Turtle", "🦄" => "Unicorn", "🐝" => "Bee", "🦋" => "Butterfly", "🐳" => "Whale"
   }.freeze
+
+  # Names for generated dummy roommates, and how many a household can have.
+  DUMMY_NAMES = ["Alex", "Sam", "Jordan", "Riley", "Casey", "Morgan", "Jamie", "Taylor", "Quinn", "Avery"].freeze
+  MOST_DUMMIES = 5
 
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
@@ -63,8 +68,9 @@ class User < ApplicationRecord
   has_many(:led_households, class_name: "Household", foreign_key: "leader_id")
 
   # Deleting my account works like leaving my household first: my chores and the
-  # leader role pass to the rest of my roommates.
-  before_destroy(:leave_household_first)
+  # leader role pass to the rest of my roommates. "prepend" runs it before the
+  # "dependent" lines above, which would leave my chores as nobody's turn.
+  before_destroy(:leave_household_first, prepend: true)
 
   # Show a notification on all my phones. Returns true if it went out to at least one.
   def notify_phones(title, body, path)
@@ -94,6 +100,28 @@ class User < ApplicationRecord
     the_user.save
 
     return the_user
+  end
+
+  # A made-up roommate, to try things out with. The email address can't exist (".invalid" is
+  # reserved for that) and nobody knows the password.
+  def self.create_dummy(household)
+    names_left = DUMMY_NAMES - household.users.pluck(:name)
+
+    the_user = User.new
+    the_user.dummy = true
+    the_user.name = names_left.first || "Dummy"
+    the_user.avatar = AVATARS.keys.sample
+    the_user.email = "dummy-#{SecureRandom.hex(12)}@choremate.invalid"
+    the_user.password = Devise.friendly_token(40)
+    the_user.household_id = household.id
+    the_user.save
+
+    return the_user
+  end
+
+  # Devise asks this whenever someone signs in. Dummies never can.
+  def active_for_authentication?
+    return super && !self.dummy?
   end
 
   # True if the user has said they're away on this date.

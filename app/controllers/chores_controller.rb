@@ -159,7 +159,12 @@ class ChoresController < ApplicationController
       return
     end
 
-    the_chore.mark_done(current_user)
+    # "Done by Alex": a dummy can't press the button, so a roommate does it for them.
+    if params.fetch("for_dummy_param", "") == "yes" && the_chore.current_assignee&.dummy?
+      the_chore.mark_done(the_chore.current_assignee)
+    else
+      the_chore.mark_done(current_user)
+    end
 
     if the_chore.current_assignee_id == current_user.id
       next_up = "you again"
@@ -191,8 +196,9 @@ class ChoresController < ApplicationController
       the_chore.flagged_by_id = current_user.id
       the_chore.save
 
-      # Email and notify whoever's turn it is, unless they flagged it themselves.
-      if the_chore.current_assignee.present? && the_chore.current_assignee_id != current_user.id
+      # Email and notify whoever's turn it is, unless they flagged it themselves
+      # or it's a dummy's turn.
+      if the_chore.current_assignee.present? && !the_chore.current_assignee.dummy? && the_chore.current_assignee_id != current_user.id
         ChoreMailer.flagged(the_chore).deliver_later
         PushNotificationJob.perform_later(the_chore.current_assignee, "🚩 #{the_chore.name}", "#{current_user.name} flagged this. It's your turn.", "/chores/#{the_chore.id}")
       end

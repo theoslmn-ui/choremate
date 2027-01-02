@@ -85,6 +85,9 @@
 
         <span class="cm-chore-meta">
           <span><%= streak > 0 ? "🔥 #{pluralize(streak, "turn")} on time" : "No streak yet" %></span>
+          <% if a_roommate.dummy? %>
+            <span>dummy</span>
+          <% end %>
           <% if a_roommate.away_now? %>
             <span>away until <%= a_roommate.away_until.strftime("%b %-d") %></span>
           <% end %>
@@ -132,7 +135,7 @@
   </p>
 </div>
 
-<% if i_am_leader && @list_of_roommates.length > 1 %>
+<% if i_am_leader %>
   <div class="card">
     <header>
       <h2>Manage roommates</h2>
@@ -146,6 +149,7 @@
             <span class="cm-person-name"><%= a_roommate.name %></span>
 
             <span class="cm-person-actions">
+            <% if !a_roommate.dummy? %>
             <form action="/make_leader/<%= a_roommate.id %>" method="post" data-turbo-confirm="Make <%= a_roommate.name %> the leader? You won't be able to accept or remove roommates anymore.">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
 
@@ -153,6 +157,7 @@
                 Make leader
               </button>
             </form>
+            <% end %>
 
             <form action="/remove_roommate/<%= a_roommate.id %>" method="post" data-turbo-confirm="Remove <%= a_roommate.name %> from the household? Their chores will pass to the rest of you.">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
@@ -166,6 +171,15 @@
         <% end %>
       <% end %>
     </ul>
+
+    <p class="text-gray-500">
+      Just trying things out? A dummy roommate takes turns like anyone else, but nobody can sign in as them.
+    </p>
+
+    <form action="/insert_dummy_roommate" method="post">
+      <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+      <button type="submit" class="btn-outline">Generate a dummy roommate</button>
+    </form>
   </div>
 <% end %>
 

@@ -147,9 +147,31 @@ class HouseholdsController < ApplicationController
       return
     end
 
-    the_household.remove_member(the_roommate)
+    if the_roommate.dummy?
+      # Deleting a dummy passes their chores on too.
+      the_roommate.destroy
+    else
+      the_household.remove_member(the_roommate)
+    end
 
     redirect_to("/household", { :notice => "#{the_roommate.name} was removed. Their chores passed to the rest of you." })
+  end
+
+  # Leader only: generate a made-up roommate to try things out with.
+  def create_dummy
+    the_household = leader_household
+    if the_household.nil?
+      return
+    end
+
+    if the_household.users.where({ :dummy => true }).count >= User::MOST_DUMMIES
+      redirect_to("/household", { :alert => "#{User::MOST_DUMMIES} dummy roommates is the most you can have." })
+      return
+    end
+
+    the_dummy = User.create_dummy(the_household)
+
+    redirect_to("/household", { :notice => "#{the_dummy.name} joined #{the_household.name} as a dummy roommate." })
   end
 
   # Leader only: hand the leader role to another roommate.
@@ -163,6 +185,11 @@ class HouseholdsController < ApplicationController
 
     if the_roommate.nil?
       redirect_to("/household", { :alert => "That person isn't in your household." })
+      return
+    end
+
+    if the_roommate.dummy?
+      redirect_to("/household", { :alert => "A dummy roommate can't be the leader." })
       return
     end
 
